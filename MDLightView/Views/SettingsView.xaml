@@ -1,0 +1,129 @@
+<UserControl x:Class="MDLightView.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:MDLightView.Services">
+    <UserControl.Resources>
+        <Style x:Key="Row" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,6" />
+            <Setter Property="LastChildFill" Value="False" />
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="MaxWidth" Value="420" />
+        </Style>
+        <Style x:Key="Choice" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Width" Value="220" />
+            <Setter Property="DockPanel.Dock" Value="Right" />
+        </Style>
+        <Style x:Key="Toggle" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Margin" Value="0,5" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="760" Margin="32,20,32,40">
+            <TextBlock Text="{l:Loc SettingsTab}" FontSize="26" FontWeight="SemiBold" />
+            <TextBlock Text="{l:Loc SettingsSaved}" Style="{StaticResource Note}" />
+
+            <TextBlock Text="{l:Loc SecAppearance}" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock Text="{l:Loc Theme}" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="ThemeBox" Style="{StaticResource Choice}" />
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock Text="{l:Loc Language}" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="LanguageBox" Style="{StaticResource Choice}" />
+                    </DockPanel>
+                    <TextBlock x:Name="LanguageNote" Text="{l:Loc LangRestart}" Style="{StaticResource Note}" Visibility="Collapsed" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{l:Loc SecRendering}" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock Text="{l:Loc Renderer}" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="RendererBox" Style="{StaticResource Choice}" />
+                    </DockPanel>
+                    <TextBlock Text="{l:Loc RendererNote}" Style="{StaticResource Note}" />
+                    <CheckBox x:Name="HardBreaksBox" Content="{l:Loc HardBreaks}" Style="{StaticResource Toggle}" />
+                    <CheckBox x:Name="HighlightBox" Content="{l:Loc SyntaxHighlighting}" Style="{StaticResource Toggle}" />
+                    <CheckBox x:Name="MermaidBox" Content="{l:Loc MermaidDiagrams}" Style="{StaticResource Toggle}" />
+                    <CheckBox x:Name="RemoteImagesBox" Content="{l:Loc RemoteImages}" Style="{StaticResource Toggle}" />
+                    <TextBlock Text="{l:Loc RemoteImagesNote}" Style="{StaticResource Note}" Margin="28,0,0,4" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{l:Loc SecBehavior}" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox x:Name="AutoReloadBox" Content="{l:Loc AutoReload}" Style="{StaticResource Toggle}" />
+                    <CheckBox x:Name="LinksInNewTabBox" Content="{l:Loc LinksInNewTab}" Style="{StaticResource Toggle}" />
+                    <TextBlock Text="{l:Loc LinksInNewTabNote}" Style="{StaticResource Note}" Margin="28,0,0,4" />
+                    <CheckBox x:Name="SingleInstanceBox" Content="{l:Loc SingleInstance}" Style="{StaticResource Toggle}" />
+                    <CheckBox x:Name="RestoreSessionBox" Content="{l:Loc RestoreSession}" Style="{StaticResource Toggle}" />
+                    <CheckBox x:Name="RememberWindowBox" Content="{l:Loc RememberWindow}" Style="{StaticResource Toggle}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{l:Loc SecAssoc}" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <CheckBox x:Name="AssocBox" Content="{l:Loc AssocToggle}" Style="{StaticResource Toggle}"
+                              Click="AssocBox_Click" />
+                    <TextBlock x:Name="AssocStatus" Style="{StaticResource Note}" Margin="28,0,0,4" />
+                    <Button x:Name="AssocDefaultButton" Content="{l:Loc AssocChooseDefault}" HorizontalAlignment="Left"
+                            Margin="28,4,0,2" Click="AssocDefault_Click" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{l:Loc SecRecent}" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock Text="{l:Loc MaxRecent}" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="MaxRecentBox" Style="{StaticResource Choice}" />
+                    </DockPanel>
+                    <Button Content="{l:Loc ClearRecent}" HorizontalAlignment="Left" Margin="0,6,0,2" Click="ClearRecent_Click" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{l:Loc SecCache}" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock Text="{l:Loc CacheDays}" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="CacheDaysBox" Style="{StaticResource Choice}" />
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock Text="{l:Loc CacheSize}" Style="{StaticResource Label}" />
+                        <ComboBox x:Name="CacheSizeBox" Style="{StaticResource Choice}" />
+                    </DockPanel>
+                    <DockPanel Style="{StaticResource Row}">
+                        <TextBlock x:Name="CacheInfo" Style="{StaticResource Note}" VerticalAlignment="Center" />
+                        <Button Content="{l:Loc ClearCache}" DockPanel.Dock="Right" Click="ClearCache_Click" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{l:Loc SecPdf}" Style="{StaticResource SectionHeader}" />
+            <Border Style="{StaticResource Card}">
+                <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Text="{l:Loc PdfMargin}" Style="{StaticResource Label}" />
+                    <ComboBox x:Name="PdfMarginBox" Style="{StaticResource Choice}" />
+                </DockPanel>
+            </Border>
+
+            <DockPanel Margin="0,24,0,0" LastChildFill="False">
+                <Button Content="{l:Loc Reset}" DockPanel.Dock="Left" Click="Reset_Click" />
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Note}">
+                    <Run Text="{l:Loc DataFolder}" /><Run Text=": " />
+                    <Hyperlink x:Name="DataFolderLink" Click="DataFolder_Click"><Run x:Name="DataFolderText" /></Hyperlink>
+                </TextBlock>
+            </DockPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

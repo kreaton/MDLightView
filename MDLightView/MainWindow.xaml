@@ -1,0 +1,109 @@
+<Window x:Class="MDLightView.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:MDLightView.Services"
+        Title="MD LightView" Width="1120" Height="780" MinWidth="560" MinHeight="360"
+        Icon="pack://application:,,,/Resources/app.ico"
+        AllowDrop="True" WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Tab strip -->
+        <Border Grid.Row="0" Background="{DynamicResource AppStripBrush}" Padding="6,6,6,0">
+            <DockPanel>
+                <Button x:Name="BtnNewTab" DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Margin="4,0,0,2"
+                        ToolTip="{l:Loc OpenTip}" AutomationProperties.Name="{l:Loc OpenTip}" Click="Open_Click">
+                    <TextBlock Style="{StaticResource ToolIcon}" FontSize="13" Text="&#xE710;" />
+                </Button>
+                <ScrollViewer x:Name="TabScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
+                              PreviewMouseWheel="TabScroller_PreviewMouseWheel">
+                    <StackPanel x:Name="TabStrip" Orientation="Horizontal" />
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="1" Background="{DynamicResource AppTabSelectedBrush}" BorderBrush="{DynamicResource AppDividerBrush}"
+                BorderThickness="0,0,0,1" Padding="6,4">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <Button Style="{StaticResource ToolButton}" ToolTip="{l:Loc OpenTip}" AutomationProperties.Name="{l:Loc OpenTip}" Click="Open_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE8E5;" />
+                            <TextBlock Text="{l:Loc Open}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnRecent" Style="{StaticResource ToolButton}" ToolTip="{l:Loc RecentTip}" AutomationProperties.Name="{l:Loc RecentTip}" Click="Recent_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE81C;" />
+                            <TextBlock Text="{l:Loc Recent}" Margin="7,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Style="{StaticResource ToolIcon}" FontSize="9" Text="&#xE70D;" />
+                        </StackPanel>
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="RecentMenu" />
+                        </Button.ContextMenu>
+                    </Button>
+                    <Rectangle Width="1" Margin="6,6" Fill="{DynamicResource AppDividerBrush}" />
+                    <Button x:Name="BtnReload" Style="{StaticResource ToolButton}" ToolTip="{l:Loc Reload}" AutomationProperties.Name="{l:Loc Reload}" Click="Reload_Click">
+                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE72C;" />
+                    </Button>
+                    <Button x:Name="BtnPrint" Style="{StaticResource ToolButton}" ToolTip="{l:Loc Print}" AutomationProperties.Name="{l:Loc Print}" Click="Print_Click">
+                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE749;" />
+                    </Button>
+                    <Button x:Name="BtnPdf" Style="{StaticResource ToolButton}" ToolTip="{l:Loc ExportPdf}" AutomationProperties.Name="{l:Loc ExportPdf}" Click="ExportPdf_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource ToolIcon}" Text="&#xEA90;" />
+                            <TextBlock Text="PDF" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <ComboBox x:Name="RendererBox" AutomationProperties.Name="{l:Loc RendererTip}" Width="180" VerticalAlignment="Center" Margin="0,0,6,0"
+                              ToolTip="{l:Loc RendererTip}" SelectionChanged="RendererBox_SelectionChanged" />
+                    <Button Style="{StaticResource ToolButton}" ToolTip="{l:Loc SettingsTip}" AutomationProperties.Name="{l:Loc SettingsTip}" Click="Settings_Click">
+                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE713;" />
+                    </Button>
+                    <Button Style="{StaticResource ToolButton}" ToolTip="{l:Loc AboutTip}" AutomationProperties.Name="{l:Loc AboutTip}" Click="About_Click">
+                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE946;" />
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Tab contents: every view stays alive; only the selected one is visible. -->
+        <Grid x:Name="Pages" Grid.Row="2" />
+
+        <!-- Start page, shown when no tab is open -->
+        <ScrollViewer x:Name="StartPanel" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560" Margin="24,40">
+                <Image Source="pack://application:,,,/Resources/app-512.png" Width="96" Height="96" HorizontalAlignment="Center" />
+                <TextBlock Text="{l:Loc StartTitle}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,18,0,6" />
+                <TextBlock Text="{l:Loc StartHint}" Style="{StaticResource Note}" FontSize="13" HorizontalAlignment="Center" TextAlignment="Center" />
+                <Button Content="{l:Loc OpenFiles}" HorizontalAlignment="Center" Margin="0,10,0,0" Padding="18,7"
+                        Style="{DynamicResource AccentButtonStyle}" Click="Open_Click" />
+                <TextBlock x:Name="StartRecentHeader" Text="{l:Loc RecentTitle}" Style="{StaticResource SectionHeader}" Margin="0,34,0,8" />
+                <ItemsControl x:Name="StartRecentList" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Status bar -->
+        <Border Grid.Row="3" Background="{DynamicResource AppStripBrush}" BorderBrush="{DynamicResource AppDividerBrush}"
+                BorderThickness="0,1,0,0" Padding="10,4">
+            <DockPanel>
+                <TextBlock x:Name="RendererStatus" DockPanel.Dock="Right" Style="{StaticResource Note}" Margin="12,0,0,0"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusIcon" DockPanel.Dock="Left" FontFamily="{StaticResource IconFont}" FontSize="12"
+                           VerticalAlignment="Center" Margin="0,0,6,0" Visibility="Collapsed" Text="&#xE783;"
+                           Foreground="{DynamicResource AppErrorBrush}" />
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource AppMutedTextBrush}" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

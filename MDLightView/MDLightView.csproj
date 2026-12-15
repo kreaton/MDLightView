@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>MDLightView</RootNamespace>
+    <AssemblyName>MDLightView</AssemblyName>
+    <Product>MD LightView</Product>
+    <AssemblyTitle>MD LightView</AssemblyTitle>
+    <Description>A light, tabbed Markdown viewer for Windows.</Description>
+    <ApplicationIcon>Resources\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Velopack's Program.Main replaces the generated WPF entry point -->
+    <StartupObject>MDLightView.Program</StartupObject>
+    <!-- The Fluent theme (Application.ThemeMode) is still marked experimental. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MDLightView.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="HtmlAgilityPack" Version="1.13.1" />
+    <PackageReference Include="Markdig" Version="1.6.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <!-- Keep this version in step with the vpk tool in .github/workflows/release.yml. -->
+    <PackageReference Include="Velopack" Version="1.3.39-g8d2844f" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Preview\preview.js" LogicalName="MDLightView.preview.js" />
+    <EmbeddedResource Include="Preview\preview.css" LogicalName="MDLightView.preview.css" />
+    <!-- Mermaid 12.4.1 and highlight.js 11.12.0, with their licences. -->
+    <Content Include="Assets\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Resources\app.ico" />
+    <Resource Include="Resources\app-512.png" />
+    <Resource Include="Resources\bmc-button.png" />
+    <None Include="..\LICENSE;..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

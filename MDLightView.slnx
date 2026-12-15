@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MDLightView.Tests/MDLightView.Tests.csproj" />
+  <Project Path="MDLightView/MDLightView.csproj" />
+</Solution>
