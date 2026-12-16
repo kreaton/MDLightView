@@ -1,6 +1,6 @@
-"""Draws the MD LightView icon. 64 px and up: a gradient tile, a white page with a folded corner,
-the Markdown "M + down arrow" mark and a small light sparkle. 48 px and down: a plain light blue
-tile with a large M and arrow, drawn on the pixel grid so it stays sharp."""
+"""Draws the MD LightView icon: a white Markdown "M + down arrow" on a Dannebrog red tile,
+drawn for each size's own pixel grid so it stays sharp at 16 px.
+draw() is the earlier blue page artwork, kept for reference."""
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -94,16 +94,16 @@ def draw(simple=False):
     return img
 
 
-TILE = (56, 189, 248)      # the light blue of the large icon's top corner
-TILE_DARK = (37, 150, 230)  # a touch deeper at the bottom, only for 32 px and up
-INK = (30, 27, 95)
+TILE = (200, 16, 46)        # Dannebrog red
+TILE_DARK = (172, 10, 36)   # a touch deeper at the bottom, only for 32 px and up
+INK = (255, 255, 255)
 
 
 def draw_small(s):
-    """The small sizes, drawn for their own pixel grid so the strokes stay sharp: a plain
-    light blue tile filled by a large M and down arrow. Every edge sits on a whole pixel;
+    """One icon size, drawn for its own pixel grid so the strokes stay sharp: a red tile
+    filled by a large white M and down arrow. Every edge sits on a whole pixel;
     the image is drawn 8x larger and box-filtered down, so only the diagonals are smoothed."""
-    k = 8
+    k = 8 if s <= 256 else 4
     big = s * k
     img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     mask = Image.new("L", (big, big), 0)
@@ -162,14 +162,14 @@ def draw_small(s):
 
 
 def main(out_dir):
-    full = draw(False)
     sizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
     frames = []
     for s in sizes:
-        frames.append(draw_small(s) if s <= 48 else full.resize((s, s), Image.LANCZOS))
+        frames.append(draw_small(s))
     frames[-1].save(f"{out_dir}/app.ico", format="ICO", sizes=[(s, s) for s in sizes],
                     append_images=frames[:-1])
-    full.resize((512, 512), Image.LANCZOS).save(f"{out_dir}/app-512.png")
+    full = draw_small(512)
+    full.save(f"{out_dir}/app-512.png")
     # Preview sheet for checking small sizes
     sheet = Image.new("RGBA", (sum(sizes) + 20 * len(sizes) + 532, 532), (243, 244, 246, 255))
     x = 10
