@@ -153,5 +153,9 @@
   "LiveOffGitHub": "GitHub-rendereren opdaterer forhåndsvisningen, når du gemmer.",
   "ScPaste": "Nyt dokument fra udklipsholderen",
   "ScSave": "Gem / gem som",
-  "ScEditor": "Vis eller skjul editoren"
+  "ScEditor": "Vis eller skjul editoren",
+  "Minimize": "Minimer",
+  "Maximize": "Maksimer",
+  "Restore": "Gendan",
+  "CloseWindow": "Luk"
 }

@@ -49,6 +49,8 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => ThemeService.ApplyTitleBar(this);
         Loaded += OnLoaded;
         Closing += OnClosing;
+        StateChanged += OnWindowStateChanged;
+        SourceInitialized += (_, _) => OnWindowStateChanged(this, EventArgs.Empty); // a restored maximized window
         PreviewKeyDown += OnPreviewKeyDown;
         DragOver += OnWindowDragOver;
         Drop += OnWindowDrop;
@@ -658,6 +660,29 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(this, Loc.Format("PdfFailed", ex.Message), "MD LightView", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    // ---------- Title bar ----------
+
+    private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+
+    private void Maximize_Click(object sender, RoutedEventArgs e) =>
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    private void CloseWindow_Click(object sender, RoutedEventArgs e) => Close();
+
+    /// <summary>A maximized window reaches past the screen by its resize border; pull the content back inside.</summary>
+    private void OnWindowStateChanged(object? sender, EventArgs e)
+    {
+        bool maximized = WindowState == WindowState.Maximized;
+        var border = SystemParameters.WindowResizeBorderThickness;
+        WindowRoot.Margin = maximized
+            ? new Thickness(border.Left + 4, border.Top + 4, border.Right + 4, border.Bottom + 4)
+            : new Thickness(0);
+        MaximizeButton.Content = maximized ? "\uE923" : "\uE922";
+        string name = Loc.Get(maximized ? "Restore" : "Maximize");
+        MaximizeButton.ToolTip = name;
+        System.Windows.Automation.AutomationProperties.SetName(MaximizeButton, name);
     }
 
     private void TabScroller_PreviewMouseWheel(object sender, MouseWheelEventArgs e)

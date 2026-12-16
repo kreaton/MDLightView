@@ -153,5 +153,9 @@
   "LiveOffGitHub": "Silnik GitHub odświeża podgląd po zapisaniu.",
   "ScPaste": "Nowy dokument ze schowka",
   "ScSave": "Zapisz / zapisz jako",
-  "ScEditor": "Pokaż lub ukryj edytor"
+  "ScEditor": "Pokaż lub ukryj edytor",
+  "Minimize": "Minimalizuj",
+  "Maximize": "Maksymalizuj",
+  "Restore": "Przywróć",
+  "CloseWindow": "Zamknij"
 }

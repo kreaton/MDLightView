@@ -5,9 +5,13 @@ using MDLightView.Services;
 
 namespace MDLightView.Views;
 
-/// <summary>A tab header in the tab strip: icon, title and close button.</summary>
+/// <summary>
+/// A compact tab header in the strip under the title bar: icon, title and close button.
+/// The selected tab takes the page colour and an accent line, so it joins the document below.
+/// </summary>
 public sealed class TabChip : Border
 {
+    private readonly TextBlock _icon;
     private readonly TextBlock _title;
     private readonly Button _close;
     private readonly Border _indicator;
@@ -16,25 +20,25 @@ public sealed class TabChip : Border
     public TabChip(string glyph)
     {
         Margin = new Thickness(0, 0, 2, 0);
-        CornerRadius = new CornerRadius(6, 6, 0, 0);
-        Padding = new Thickness(10, 3, 4, 0);
-        MinWidth = 90;
-        MaxWidth = 260;
+        CornerRadius = new CornerRadius(5, 5, 0, 0);
+        Padding = new Thickness(8, 1, 3, 0);
+        MinWidth = 80;
+        MaxWidth = 230;
         AllowDrop = true;
         Background = System.Windows.Media.Brushes.Transparent;
 
-        var icon = new TextBlock
+        var icon = _icon = new TextBlock
         {
             Text = glyph,
             FontFamily = (System.Windows.Media.FontFamily)Application.Current.FindResource("IconFont"),
-            FontSize = 13,
+            FontSize = 11,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 7, 0)
+            Margin = new Thickness(0, 0, 6, 0)
         };
-        icon.SetResourceReference(TextBlock.ForegroundProperty, "AppAccentBrush");
 
         _title = new TextBlock
         {
+            FontSize = 12,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis
         };
@@ -42,13 +46,16 @@ public sealed class TabChip : Border
         var close = _close = new Button
         {
             Style = (Style)Application.Current.FindResource("TabCloseButton"),
-            ToolTip = Loc.Get("CloseTab")
+            ToolTip = Loc.Get("CloseTab"),
+            Width = 18,
+            Height = 18,
+            FontSize = 8
         };
         close.Click += (_, _) => CloseRequested?.Invoke(this);
 
-        _indicator = new Border { Height = 2, CornerRadius = new CornerRadius(1), Margin = new Thickness(0, 3, 6, 0) };
+        _indicator = new Border { Height = 2, CornerRadius = new CornerRadius(1), Margin = new Thickness(0, 1, 5, 0) };
 
-        var row = new DockPanel { Height = 30 };
+        var row = new DockPanel { Height = 24 };
         DockPanel.SetDock(close, Dock.Right);
         DockPanel.SetDock(icon, Dock.Left);
         row.Children.Add(close);
@@ -116,6 +123,8 @@ public sealed class TabChip : Border
         else
             _indicator.Background = System.Windows.Media.Brushes.Transparent;
 
+        _icon.SetResourceReference(TextBlock.ForegroundProperty, _selected ? "AppAccentBrush" : "AppMutedTextBrush");
+        _title.SetResourceReference(TextBlock.ForegroundProperty, _selected ? "TextFillColorPrimaryBrush" : "AppMutedTextBrush");
         _title.FontWeight = _selected ? FontWeights.SemiBold : FontWeights.Normal;
     }
 }

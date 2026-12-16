@@ -153,5 +153,9 @@
   "LiveOffGitHub": "Il motore GitHub aggiorna l'anteprima quando salvi.",
   "ScPaste": "Nuovo documento dagli appunti",
   "ScSave": "Salva / salva con nome",
-  "ScEditor": "Mostra o nascondi l'editor"
+  "ScEditor": "Mostra o nascondi l'editor",
+  "Minimize": "Riduci a icona",
+  "Maximize": "Ingrandisci",
+  "Restore": "Ripristina",
+  "CloseWindow": "Chiudi"
 }

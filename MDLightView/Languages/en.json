@@ -153,5 +153,9 @@
   "LiveOffGitHub": "The GitHub renderer updates the preview when you save.",
   "ScPaste": "New document from clipboard",
   "ScSave": "Save / save as",
-  "ScEditor": "Show or hide the editor"
+  "ScEditor": "Show or hide the editor",
+  "Minimize": "Minimize",
+  "Maximize": "Maximize",
+  "Restore": "Restore",
+  "CloseWindow": "Close"
 }

@@ -153,5 +153,9 @@
   "LiveOffGitHub": "De GitHub-renderer werkt het voorbeeld bij wanneer u opslaat.",
   "ScPaste": "Nieuw document van klembord",
   "ScSave": "Opslaan / opslaan als",
-  "ScEditor": "Editor weergeven of verbergen"
+  "ScEditor": "Editor weergeven of verbergen",
+  "Minimize": "Minimaliseren",
+  "Maximize": "Maximaliseren",
+  "Restore": "Vorige grootte",
+  "CloseWindow": "Sluiten"
 }

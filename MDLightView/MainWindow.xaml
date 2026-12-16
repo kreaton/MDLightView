@@ -6,7 +6,97 @@
         Title="MD LightView" Width="1120" Height="780" MinWidth="560" MinHeight="360"
         Icon="pack://application:,,,/Resources/app.ico"
         AllowDrop="True" WindowStartupLocation="CenterScreen">
-    <Grid>
+    <!-- Our own title bar (as in Rider, and Meta File Indexer): the tabs and the window buttons share one red bar. -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <SolidColorBrush x:Key="TitleHover" Color="#26FFFFFF" />
+        <SolidColorBrush x:Key="TitlePressed" Color="#40FFFFFF" />
+        <!-- A flat white button on the red bar -->
+        <Style x:Key="TitleButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Padding" Value="7,0" />
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="MinWidth" Value="30" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{StaticResource TitleHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{StaticResource TitlePressed}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Back" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="TitleSeparator" TargetType="Rectangle">
+            <Setter Property="Width" Value="1" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="7,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Fill" Value="#59FFFFFF" />
+        </Style>
+        <!-- Minimize, maximize and close: full height, like Windows' own -->
+        <Style x:Key="CaptionButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Width" Value="46" />
+            <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="Transparent">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{StaticResource TitleHover}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="{StaticResource TitlePressed}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CloseButton" TargetType="Button" BasedOn="{StaticResource CaptionButton}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Back" Background="Transparent">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="#E81123" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Back" Property="Background" Value="#F1707A" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid x:Name="WindowRoot" Background="{DynamicResource AppTabSelectedBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -14,85 +104,105 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Tab strip -->
-        <Border Grid.Row="0" Background="{DynamicResource AppStripBrush}" Padding="6,6,6,0">
+        <!-- Title bar: app icon and the tools on the red bar, room to drag the window, window buttons -->
+        <Grid x:Name="TitleBar" Grid.Row="0" Height="40" Background="{DynamicResource AppTitleBarBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Width="22" Height="22" Margin="10,0,8,0" CornerRadius="5" Background="White" VerticalAlignment="Center">
+                <Image Source="pack://application:,,,/Resources/app-512.png" Width="20" Height="20"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+            </Border>
+
+            <!-- Left: file, then editing, then output -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Style="{StaticResource TitleButton}" ToolTip="{l:Loc OpenTip}" AutomationProperties.Name="{l:Loc OpenTip}" Click="Open_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE8E5;" />
+                        <TextBlock Text="{l:Loc Open}" Margin="7,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="BtnRecent" Style="{StaticResource TitleButton}" ToolTip="{l:Loc RecentTip}" AutomationProperties.Name="{l:Loc RecentTip}" Click="Recent_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE81C;" />
+                        <TextBlock Text="{l:Loc Recent}" Margin="7,0,5,0" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource ToolIcon}" FontSize="9" Text="&#xE70D;" />
+                    </StackPanel>
+                    <Button.ContextMenu>
+                        <ContextMenu x:Name="RecentMenu" />
+                    </Button.ContextMenu>
+                </Button>
+                <Button x:Name="BtnReload" Style="{StaticResource TitleButton}" ToolTip="{l:Loc Reload}" AutomationProperties.Name="{l:Loc Reload}" Click="Reload_Click">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE72C;" />
+                </Button>
+
+                <Rectangle Style="{StaticResource TitleSeparator}" />
+
+                <Button x:Name="BtnEditorPanel" Style="{StaticResource TitleButton}" ToolTip="{l:Loc EditorPanel}" AutomationProperties.Name="{l:Loc EditorPanel}" Click="EditorPanel_Click">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE90D;" />
+                </Button>
+                <Button Style="{StaticResource TitleButton}" ToolTip="{l:Loc PasteNew}" AutomationProperties.Name="{l:Loc PasteNew}" Click="Paste_Click">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE77F;" />
+                </Button>
+                <Button x:Name="BtnSave" Style="{StaticResource TitleButton}" ToolTip="{l:Loc Save}" AutomationProperties.Name="{l:Loc Save}" Click="Save_Click">
+                    <Path Data="{x:Static v:Icons.Save}" Height="16" Stretch="Uniform" VerticalAlignment="Center"
+                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                </Button>
+                <Button x:Name="BtnEdit" Style="{StaticResource TitleButton}" ToolTip="{l:Loc Edit}" AutomationProperties.Name="{l:Loc Edit}" Click="Edit_Click">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE70F;" />
+                </Button>
+
+                <Rectangle Style="{StaticResource TitleSeparator}" />
+
+                <Button x:Name="BtnPrint" Style="{StaticResource TitleButton}" ToolTip="{l:Loc Print}" AutomationProperties.Name="{l:Loc Print}" Click="Print_Click">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE749;" />
+                </Button>
+                <Button x:Name="BtnPdf" Style="{StaticResource TitleButton}" ToolTip="{l:Loc ExportPdf}" AutomationProperties.Name="{l:Loc ExportPdf}" Click="ExportPdf_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xEA90;" />
+                        <TextBlock Text="PDF" Margin="6,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Right: renderer, settings, about -->
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                <ComboBox x:Name="RendererBox" AutomationProperties.Name="{l:Loc RendererTip}" Width="170" VerticalAlignment="Center" Margin="0,0,6,0"
+                          ToolTip="{l:Loc RendererTip}" SelectionChanged="RendererBox_SelectionChanged" WindowChrome.IsHitTestVisibleInChrome="True" />
+                <Button Style="{StaticResource TitleButton}" ToolTip="{l:Loc SettingsTip}" AutomationProperties.Name="{l:Loc SettingsTip}" Click="Settings_Click">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE713;" />
+                </Button>
+                <Button Style="{StaticResource TitleButton}" ToolTip="{l:Loc AboutTip}" AutomationProperties.Name="{l:Loc AboutTip}" Click="About_Click">
+                    <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE946;" />
+                </Button>
+            </StackPanel>
+
+            <StackPanel Grid.Column="4" Orientation="Horizontal">
+                <Button Style="{StaticResource CaptionButton}" Content="&#xE921;" Click="Minimize_Click"
+                        ToolTip="{l:Loc Minimize}" AutomationProperties.Name="{l:Loc Minimize}" />
+                <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Content="&#xE922;" Click="Maximize_Click"
+                        ToolTip="{l:Loc Maximize}" AutomationProperties.Name="{l:Loc Maximize}" />
+                <Button Style="{StaticResource CloseButton}" Content="&#xE8BB;" Click="CloseWindow_Click"
+                        ToolTip="{l:Loc CloseWindow}" AutomationProperties.Name="{l:Loc CloseWindow}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Tab strip: slim, under the bar -->
+        <Border Grid.Row="1" Background="{DynamicResource AppStripBrush}"
+                BorderThickness="0,0,0,1" Padding="6,4,6,0">
             <DockPanel>
-                <Button x:Name="BtnNewTab" DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Margin="4,0,0,2"
+                <Button x:Name="BtnNewTab" DockPanel.Dock="Right" Style="{StaticResource BarButton}" Height="24" MinWidth="24" Padding="5,0" Margin="4,0,0,2"
                         ToolTip="{l:Loc OpenTip}" AutomationProperties.Name="{l:Loc OpenTip}" Click="Open_Click">
-                    <TextBlock Style="{StaticResource ToolIcon}" FontSize="13" Text="&#xE710;" />
+                    <TextBlock Style="{StaticResource ToolIcon}" FontSize="11" Text="&#xE710;" />
                 </Button>
                 <ScrollViewer x:Name="TabScroller" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled"
                               PreviewMouseWheel="TabScroller_PreviewMouseWheel">
                     <StackPanel x:Name="TabStrip" Orientation="Horizontal" />
                 </ScrollViewer>
-            </DockPanel>
-        </Border>
-
-        <!-- Toolbar -->
-        <Border Grid.Row="1" Background="{DynamicResource AppTabSelectedBrush}" BorderBrush="{DynamicResource AppDividerBrush}"
-                BorderThickness="0,0,0,1" Padding="8,3">
-            <DockPanel LastChildFill="False">
-                <!-- Left: file, then editing, then output, Rider style. -->
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <Button Style="{StaticResource BarButton}" ToolTip="{l:Loc OpenTip}" AutomationProperties.Name="{l:Loc OpenTip}" Click="Open_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE8E5;" />
-                            <TextBlock Text="{l:Loc Open}" Margin="7,0,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="BtnRecent" Style="{StaticResource BarButton}" ToolTip="{l:Loc RecentTip}" AutomationProperties.Name="{l:Loc RecentTip}" Click="Recent_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE81C;" />
-                            <TextBlock Text="{l:Loc Recent}" Margin="7,0,5,0" VerticalAlignment="Center" />
-                            <TextBlock Style="{StaticResource ToolIcon}" FontSize="9" Text="&#xE70D;" />
-                        </StackPanel>
-                        <Button.ContextMenu>
-                            <ContextMenu x:Name="RecentMenu" />
-                        </Button.ContextMenu>
-                    </Button>
-                    <Button x:Name="BtnReload" Style="{StaticResource BarButton}" ToolTip="{l:Loc Reload}" AutomationProperties.Name="{l:Loc Reload}" Click="Reload_Click">
-                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE72C;" />
-                    </Button>
-
-                    <Rectangle Style="{StaticResource BarSeparator}" />
-
-                    <Button x:Name="BtnEdit" Style="{StaticResource BarButton}" ToolTip="{l:Loc Edit}" AutomationProperties.Name="{l:Loc Edit}" Click="Edit_Click">
-                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE90D;" />
-                    </Button>
-                    <Button Style="{StaticResource BarButton}" ToolTip="{l:Loc PasteNew}" AutomationProperties.Name="{l:Loc PasteNew}" Click="Paste_Click">
-                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE77F;" />
-                    </Button>
-                    <Button x:Name="BtnSave" Style="{StaticResource BarButton}" ToolTip="{l:Loc Save}" AutomationProperties.Name="{l:Loc Save}" Click="Save_Click">
-                        <Path Data="{x:Static v:Icons.Save}" Height="16" Stretch="Uniform" VerticalAlignment="Center"
-                              Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                    </Button>
-                    <Button x:Name="BtnEditorPanel" Style="{StaticResource BarButton}" ToolTip="{l:Loc EditorPanel}" AutomationProperties.Name="{l:Loc EditorPanel}" Click="EditorPanel_Click">
-                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE70F;" />
-                    </Button>
-
-                    <Rectangle Style="{StaticResource BarSeparator}" />
-
-                    <Button x:Name="BtnPrint" Style="{StaticResource BarButton}" ToolTip="{l:Loc Print}" AutomationProperties.Name="{l:Loc Print}" Click="Print_Click">
-                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE749;" />
-                    </Button>
-                    <Button x:Name="BtnPdf" Style="{StaticResource BarButton}" ToolTip="{l:Loc ExportPdf}" AutomationProperties.Name="{l:Loc ExportPdf}" Click="ExportPdf_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource ToolIcon}" Text="&#xEA90;" />
-                            <TextBlock Text="PDF" Margin="6,0,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                    <ComboBox x:Name="RendererBox" AutomationProperties.Name="{l:Loc RendererTip}" Width="180" VerticalAlignment="Center" Margin="0,0,6,0"
-                              ToolTip="{l:Loc RendererTip}" SelectionChanged="RendererBox_SelectionChanged" />
-                    <Button Style="{StaticResource ToolButton}" ToolTip="{l:Loc SettingsTip}" AutomationProperties.Name="{l:Loc SettingsTip}" Click="Settings_Click">
-                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE713;" />
-                    </Button>
-                    <Button Style="{StaticResource ToolButton}" ToolTip="{l:Loc AboutTip}" AutomationProperties.Name="{l:Loc AboutTip}" Click="About_Click">
-                        <TextBlock Style="{StaticResource ToolIcon}" Text="&#xE946;" />
-                    </Button>
-                </StackPanel>
             </DockPanel>
         </Border>
 

@@ -153,5 +153,9 @@
   "LiveOffGitHub": "Der GitHub-Renderer aktualisiert die Vorschau beim Speichern.",
   "ScPaste": "Neues Dokument aus der Zwischenablage",
   "ScSave": "Speichern / Speichern unter",
-  "ScEditor": "Editor ein- oder ausblenden"
+  "ScEditor": "Editor ein- oder ausblenden",
+  "Minimize": "Minimieren",
+  "Maximize": "Maximieren",
+  "Restore": "Wiederherstellen",
+  "CloseWindow": "Schließen"
 }

@@ -153,5 +153,9 @@
   "LiveOffGitHub": "GitHub-rendereren oppdaterer forhåndsvisningen når du lagrer.",
   "ScPaste": "Nytt dokument fra utklippstavlen",
   "ScSave": "Lagre / lagre som",
-  "ScEditor": "Vis eller skjul redigereren"
+  "ScEditor": "Vis eller skjul redigereren",
+  "Minimize": "Minimer",
+  "Maximize": "Maksimer",
+  "Restore": "Gjenopprett",
+  "CloseWindow": "Lukk"
 }

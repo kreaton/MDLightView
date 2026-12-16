@@ -85,6 +85,14 @@ public static class ThemeService
         Set("AppMutedTextBrush", "#5F6368", "#A6A6A6");
         Set("AppCardBrush", "#FFFFFF", "#2B2B2B");
         Set("AppErrorBrush", "#C42B1C", "#FF99A4");
+
+        // The title bar: the app icon's red, darkening to the right; deeper in dark mode.
+        var bar = new System.Windows.Media.LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
+        foreach (var (light, darkColor, offset) in new[] { ("#C8102E", "#8E0B22", 0.0), ("#B80E2A", "#7A0A1D", 0.45), ("#8C0B22", "#5A0716", 1.0) })
+            bar.GradientStops.Add(new System.Windows.Media.GradientStop(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(dark ? darkColor : light), offset));
+        bar.Freeze();
+        resources["AppTitleBarBrush"] = bar;
     }
 
     private static bool SystemUsesDarkTheme()

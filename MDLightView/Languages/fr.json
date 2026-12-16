@@ -153,5 +153,9 @@
   "LiveOffGitHub": "Le moteur GitHub met à jour l'aperçu à l'enregistrement.",
   "ScPaste": "Nouveau document depuis le presse-papiers",
   "ScSave": "Enregistrer / enregistrer sous",
-  "ScEditor": "Afficher ou masquer l'éditeur"
+  "ScEditor": "Afficher ou masquer l'éditeur",
+  "Minimize": "Réduire",
+  "Maximize": "Agrandir",
+  "Restore": "Restaurer",
+  "CloseWindow": "Fermer"
 }

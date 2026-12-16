@@ -153,5 +153,9 @@
   "LiveOffGitHub": "El motor de GitHub actualiza la vista previa al guardar.",
   "ScPaste": "Nuevo documento desde el portapapeles",
   "ScSave": "Guardar / guardar como",
-  "ScEditor": "Mostrar u ocultar el editor"
+  "ScEditor": "Mostrar u ocultar el editor",
+  "Minimize": "Minimizar",
+  "Maximize": "Maximizar",
+  "Restore": "Restaurar",
+  "CloseWindow": "Cerrar"
 }

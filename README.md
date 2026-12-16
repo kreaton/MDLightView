@@ -7,7 +7,7 @@
 ![WPF](https://img.shields.io/badge/UI-WPF-lightgrey)
 [![GitHub stars](https://img.shields.io/github/stars/kreaton/MDLightView?style=flat&logo=github&color=yellow)](https://github.com/kreaton/MDLightView/stargazers)
 
-⭐ If MD LightView earns a place on your machine, [star it on GitHub](https://github.com/kreaton/MDLightView). It's free, made by one developer, and stars are how other people find it.
+⭐ If MD LightView earns a place on your machine, [star it on GitHub](https://github.com/kreaton/MDLightView) — it's free, made by one developer, and stars are how other people find it.
 
 **A light, tabbed Markdown viewer for Windows.**
 
@@ -25,7 +25,7 @@ On first start the app asks whether it should open `.md` files when you double-c
 
 The app checks for a newer version each time it starts, downloads it in the background and installs it when you close the app. To update right away, choose **About → Check for updates**. To remove the app, use **Settings → Apps → Installed apps** in Windows. Uninstalling also removes the `.md` association.
 
-## Features
+## What it does
 
 - Tabs: open many documents, reorder tabs by dragging, close with the × button, middle-click or Ctrl+W, reopen with Ctrl+Shift+T
 - Drag and drop files or folders onto the window (or onto a preview) to open them in new tabs
@@ -34,13 +34,15 @@ The app checks for a newer version each time it starts, downloads it in the back
 - Links to other Markdown files open in a new tab; relative links and local images are resolved from the document's folder
 - Web links open in your default browser
 - Print and PDF export, with light diagrams even from a dark preview
-- Built-in editor (pencil button, Ctrl+Shift+E) that slides out beside the preview: the preview follows as you type, Ctrl+S saves and keeps the file's line endings and encoding, Ctrl+Shift+S saves as. Unsaved tabs are marked •, and the app asks before closing them
+- Built-in editor (pane button, Ctrl+Shift+E) that slides out beside the preview: the preview follows as you type, Ctrl+S saves and keeps the file's line endings and encoding, Ctrl+Shift+S saves as. Unsaved tabs are marked •, and the app asks before closing them
 - Paste Markdown (clipboard button, Ctrl+V) to open it as a new, unsaved document; Save suggests a file name from its first heading. Markdown files copied in File Explorer open as tabs
 - External editor button and F4 open the document in another program: Notepad by default, any program and arguments under **Settings → External editor**
 - Auto-reload when a file changes on disk, keeping the scroll position
 - Recent files, session restore, one window for all files
 - Light, dark or Windows theme (Fluent), interface in ten languages with flags in the language list; **Restart now** switches language and keeps your tabs
 - Settings and About pages as tabs
+
+## Keyboard shortcuts
 
 | Key | Action |
 | --- | --- |
@@ -75,31 +77,90 @@ The strings are not Windows resource files. Each language is one JSON file in `M
 
 The tests in `MDLightView.Tests/LanguageTests.cs` fail if a file is missing a key, has one English doesn't, changes a placeholder, or has no flag.
 
-## Privacy
+## Good to know
 
-Markdig rendering stays on your PC. GitHub API rendering sends the document's text to GitHub, and the app asks before it does. Images from the internet load by default; switch that off in Settings to keep documents from contacting web servers when they open. The only other network traffic is the update check against this repository's releases. The app reads the clipboard only when you paste.
+- The red bar at the top holds the tools: **Open**, **Recent** and **Reload**; then the editor pane, **Paste**, **Save** and the external editor (pencil); then **Print** and **PDF**. At its right are the renderer, **Settings** and **About**. The open documents are tabs in the strip below it.
+- Markdig rendering stays on your PC. GitHub API rendering sends the document's text to GitHub, and the app asks before it does.
+- Images from the internet load by default; switch that off in Settings to keep documents from contacting web servers when they open.
+- The only other network traffic is the update check against this repository's releases. The app reads the clipboard only when you paste.
+- Settings, the GitHub cache and WebView2's data are kept in `%LOCALAPPDATA%\MDLightView`.
+- The version is shown in **About**, with the build time and commit.
 
-Settings, the GitHub cache and WebView2's data are kept in `%LOCALAPPDATA%\MDLightView`.
+## Credits
 
-## Build
+Made by Per Hejndorf, with Claude (Anthropic). **About** lists the libraries too.
+
+- [MDViewer](https://github.com/n-car/MDViewer) by Nicola Carpanese (MIT): the rendering pipeline, HTML sanitizing, Mermaid support and local link handling this app is built on
+- [Markdig](https://github.com/xoofx/markdig) by Alexandre Mutel (BSD-2-Clause), for local rendering
+- [Html Agility Pack](https://github.com/zzzprojects/html-agility-pack) (MIT), for sanitizing the HTML
+- [Mermaid](https://github.com/mermaid-js/mermaid) (MIT) and [highlight.js](https://github.com/highlightjs/highlight.js) (BSD-3-Clause), bundled for offline use
+- WebView2 by Microsoft, for the preview
+- [Velopack](https://velopack.io), for installs and updates
+
+© 2026 Per Hejndorf
+
+---
+
+## For developers
+
+The app is built with WPF on .NET 10. The preview is WebView2, Markdown is rendered with Markdig (or the GitHub API), and installs and updates use Velopack.
+
+| Folder | What's there |
+|---|---|
+| `MainWindow` | Title bar with the tools, tab strip, keyboard shortcuts, session restore, paste |
+| `Views/DocumentView` | One tab: the preview, the built-in editor pane, save, reload, back and forward |
+| `Views/SettingsView`, `AboutView` | The Settings and About tabs |
+| `Views/TabChip`, `Flags`, `Icons` | Tab headers, the flags in the language list, the save icon |
+| `Rendering/` | Markdig and GitHub rendering with its cache, HTML sanitizing, the page template and the local server the preview loads from |
+| `Preview/` | The preview page's CSS and script: code highlighting, copy buttons, Mermaid, links |
+| `Services/` | Settings, languages (`Loc`), theme, recent files, the external editor, file association, single instance, background updates |
+| `Languages/` | One JSON file per interface language, built into the exe |
+| `Assets/` | Mermaid and highlight.js, bundled |
+| `MDLightView.Tests` | xUnit tests: rendering, languages, file names |
+| `tools/make_icon.py` | Draws `Resources/app.ico` and `Resources/app-512.png` (Python with Pillow) |
+
+### Build and run
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). You can also open `MDLightView.slnx` in a Visual Studio version that supports .NET 10.
 
 ```powershell
-dotnet build MDLightView.slnx -c Release
+dotnet build MDLightView.slnx
+```
+
+```powershell
 dotnet test MDLightView.Tests
 ```
 
-Every push to `main` builds, tests and publishes the next version as a GitHub release (`.github/workflows/release.yml`, which runs `MDLightView/BuildRelease.ps1` with [Velopack](https://velopack.io)). To build an installer locally without publishing, run `MDLightView\BuildRelease.ps1 -LocalOnly`. It needs the vpk tool at the same version as the Velopack package:
+### Releases
+
+Every push to `main` builds, tests and publishes the next version as a GitHub release (`.github/workflows/release.yml`, which runs `MDLightView/BuildRelease.ps1` with [Velopack](https://velopack.io)). To push without releasing, add `[skip ci]` to the commit message. To build an installer locally without publishing, run `MDLightView\BuildRelease.ps1 -LocalOnly`. It needs the vpk tool at the same version as the Velopack package:
 
 ```powershell
 dotnet tool install -g vpk --version 1.3.39-g8d2844f
 ```
 
-[CHANGELOG.md](https://github.com/kreaton/MDLightView/blob/changelog/CHANGELOG.md) lists the commits in each release.
+The repository must stay public, because the update check reads its releases without logging in.
 
-## Icon
+### Versioning
 
-`tools/make_icon.py` (Python with Pillow) regenerates `Resources/app.ico` and `Resources/app-512.png`.
+`BuildRelease.ps1` continues from the latest GitHub release and passes the version to the build; local builds are 1.0.0. The .NET SDK adds the git commit, and [`Directory.Build.props`](Directory.Build.props) stamps the build time.
 
-## License
+## Changelog
 
-MIT, © 2026 Per Hejndorf. MDViewer is © 2025 Nicola Carpanese, also MIT. Third-party components are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+See [CHANGELOG.md](https://github.com/kreaton/MDLightView/blob/changelog/CHANGELOG.md) for what changed in each release. It is rebuilt from the commit history after every release (`.github/workflows/changelog.yml`).
+
+## License & Authorship
+
+This project is distributed under the terms of the [MIT License](LICENSE). MDViewer is © 2025 Nicola Carpanese, also MIT; its notice is kept in [LICENSE](LICENSE).
+
+**AI authorship note:** Most of the source code in this repository was generated with AI coding agents (Claude Code), under my direction and review. Purely AI-generated material may not be eligible for copyright protection in some jurisdictions. To the extent any part of this project is protected by copyright, it is licensed under the MIT License, and the license's warranty and liability disclaimers apply to the project as a whole.
+
+<!-- notices:start -->
+### Independent development
+
+MD LightView is an independent, personal project developed by Per Hejndorf. It is not affiliated with, endorsed by or sponsored by Microsoft, GitHub or any other rights holder. Product names and logos are trademarks of their respective owners and are used only to identify the services and tools the project works with.
+
+### Third-party notices and asset provenance
+
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) lists every third-party library and service the project uses, with version, licence, source and whether it was modified. It also records where the icon and images came from and how they are licensed.
+<!-- notices:end -->

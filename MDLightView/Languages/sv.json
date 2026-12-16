@@ -153,5 +153,9 @@
   "LiveOffGitHub": "GitHub-renderaren uppdaterar förhandsvisningen när du sparar.",
   "ScPaste": "Nytt dokument från Urklipp",
   "ScSave": "Spara / spara som",
-  "ScEditor": "Visa eller dölj redigeraren"
+  "ScEditor": "Visa eller dölj redigeraren",
+  "Minimize": "Minimera",
+  "Maximize": "Maximera",
+  "Restore": "Återställ",
+  "CloseWindow": "Stäng"
 }
