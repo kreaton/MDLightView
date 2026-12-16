@@ -1,5 +1,6 @@
-"""Draws the MD LightView icon: a gradient tile, a white page with a folded corner,
-the Markdown "M + down arrow" mark, and a small light sparkle."""
+"""Draws the MD LightView icon. 64 px and up: a gradient tile, a white page with a folded corner,
+the Markdown "M + down arrow" mark and a small light sparkle. 48 px and down: a plain light blue
+tile with a large M and arrow, drawn on the pixel grid so it stays sharp."""
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -93,14 +94,79 @@ def draw(simple=False):
     return img
 
 
+TILE = (56, 189, 248)      # the light blue of the large icon's top corner
+TILE_DARK = (37, 150, 230)  # a touch deeper at the bottom, only for 32 px and up
+INK = (30, 27, 95)
+
+
+def draw_small(s):
+    """The small sizes, drawn for their own pixel grid so the strokes stay sharp: a plain
+    light blue tile filled by a large M and down arrow. Every edge sits on a whole pixel;
+    the image is drawn 8x larger and box-filtered down, so only the diagonals are smoothed."""
+    k = 8
+    big = s * k
+    img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    mask = Image.new("L", (big, big), 0)
+    radius = max(2, round(s * 0.19)) * k
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, big - 1, big - 1), radius=radius, fill=255)
+    if s >= 32:
+        tile = Image.new("RGBA", (1, 2))
+        tile.putpixel((0, 0), TILE + (255,))
+        tile.putpixel((0, 1), TILE_DARK + (255,))
+        tile = tile.resize((big, big), Image.BILINEAR)
+    else:
+        tile = Image.new("RGBA", (big, big), TILE + (255,))
+    img.paste(tile, (0, 0), mask)
+
+    d = ImageDraw.Draw(img)
+    ink = INK + (255,)
+    u = lambda v: v * k  # whole pixels to the drawing grid
+
+    # Layout in whole pixels
+    w = max(2, round(s * 0.14))           # stroke
+    top = round(s * 0.25)
+    bottom = s - top                      # glyph spans the middle half
+    mx0 = round(s * 0.07)                 # M left edge
+    mx1 = round(s * 0.62)                 # M right edge
+    mid = (mx0 + mx1) / 2
+
+    # M: two bars, and a V between them that stops halfway down so the M stays open
+    d.rectangle((u(mx0), u(top), u(mx0 + w) - 1, u(bottom) - 1), fill=ink)
+    d.rectangle((u(mx1 - w), u(top), u(mx1) - 1, u(bottom) - 1), fill=ink)
+    vw = w * 0.85                          # the diagonals are a little thinner than the bars
+    vy = top + (bottom - top) * 0.58       # centre line of the V's point
+    left, right = mx0 + w / 2, mx1 - w / 2
+    v = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    ImageDraw.Draw(v).line([(u(left), u(top)), (u(mid), u(vy)), (u(right), u(top))],
+                           fill=ink, width=round(u(vw)), joint="curve")
+    v_mask = Image.new("L", (big, big), 0)  # square off the V's tops level with the bars
+    ImageDraw.Draw(v_mask).rectangle((0, u(top), big, big), fill=255)
+    img.paste(v, (0, 0), Image.composite(v.getchannel("A"), Image.new("L", (big, big), 0), v_mask))
+    d = ImageDraw.Draw(img)
+
+    # Down arrow: shaft and head, centred in the space right of the M
+    gap = max(1, round(s * 0.06))
+    ax0 = mx1 + gap
+    ax1 = s - round(s * 0.06)
+    head_w = ax1 - ax0
+    if head_w % 2 != w % 2:  # keep the shaft exactly centred under the head
+        ax0 -= 1
+        head_w += 1
+    sx0 = ax0 + (head_w - w) // 2
+    head_top = bottom - max(3, round(head_w * 0.6))
+    d.rectangle((u(sx0), u(top), u(sx0 + w) - 1, u(head_top) - 1), fill=ink)
+    d.polygon([(u(ax0), u(head_top)), (u(ax1), u(head_top)), (u((ax0 + ax1) / 2), u(bottom))], fill=ink)
+
+    img = Image.composite(img, Image.new("RGBA", (big, big), (0, 0, 0, 0)), mask)
+    return img.resize((s, s), Image.BOX)
+
+
 def main(out_dir):
     full = draw(False)
-    simple = draw(True)
     sizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
     frames = []
     for s in sizes:
-        src = simple if s <= 32 else full
-        frames.append(src.resize((s, s), Image.LANCZOS))
+        frames.append(draw_small(s) if s <= 48 else full.resize((s, s), Image.LANCZOS))
     frames[-1].save(f"{out_dir}/app.ico", format="ICO", sizes=[(s, s) for s in sizes],
                     append_images=frames[:-1])
     full.resize((512, 512), Image.LANCZOS).save(f"{out_dir}/app-512.png")
