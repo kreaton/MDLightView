@@ -18,10 +18,9 @@ public partial class SettingsView : UserControl
         InitializeComponent();
 
         Fill(ThemeBox, (ThemePreference.System, "ThemeSystem"), (ThemePreference.Light, "ThemeLight"), (ThemePreference.Dark, "ThemeDark"));
-        Fill(LanguageBox, (LanguagePreference.Auto, "LangAuto"));
-        LanguageBox.Items.Add(new ComboBoxItem { Content = "English", Tag = LanguagePreference.English });
-        LanguageBox.Items.Add(new ComboBoxItem { Content = "Italiano", Tag = LanguagePreference.Italian });
-        LanguageBox.Items.Add(new ComboBoxItem { Content = "Dansk", Tag = LanguagePreference.Danish });
+        AddLanguage(LanguagePreference.Auto, new LanguageOption(Loc.Get("LangAuto"), null, false));
+        foreach (var language in Loc.Languages)
+            AddLanguage(language.Id, new LanguageOption(language.NativeName, Flags.For(language.Code), language.AiTranslated));
         Fill(RendererBox, (RendererKind.Markdig, "RendererMarkdig"), (RendererKind.GitHub, "RendererGitHub"));
         Numbers(MaxRecentBox, 5, 10, 15, 20, 30, 50);
         Numbers(CacheDaysBox, 1, 3, 7, 14, 30, 90);
@@ -60,6 +59,8 @@ public partial class SettingsView : UserControl
         Hook(SingleInstanceBox, v => Settings.Update(s => s.SingleInstance = v, SettingsArea.Other));
         Hook(RestoreSessionBox, v => Settings.Update(s => s.RestoreSession = v, SettingsArea.Other));
         Hook(RememberWindowBox, v => Settings.Update(s => s.RememberWindow = v, SettingsArea.Other));
+        Hook(EditorPathBox, v => Settings.Update(s => s.EditorPath = string.IsNullOrWhiteSpace(v) ? AppSettings.DefaultEditor : v.Trim(), SettingsArea.Other));
+        Hook(EditorArgsBox, v => Settings.Update(s => s.EditorArguments = v, SettingsArea.Other));
 
         // The renderer can also be switched from the toolbar.
         Settings.Changed += OnSettingsChanged;
@@ -107,6 +108,11 @@ public partial class SettingsView : UserControl
         SingleInstanceBox.IsChecked = s.SingleInstance;
         RestoreSessionBox.IsChecked = s.RestoreSession;
         RememberWindowBox.IsChecked = s.RememberWindow;
+        // Don't overwrite a box the user is typing in (an empty path is saved as Notepad).
+        if (!EditorPathBox.IsKeyboardFocusWithin)
+            EditorPathBox.Text = s.EditorPath;
+        if (!EditorArgsBox.IsKeyboardFocusWithin)
+            EditorArgsBox.Text = s.EditorArguments;
         _loading = false;
     }
 
@@ -120,6 +126,14 @@ public partial class SettingsView : UserControl
     {
         foreach (var (value, key) in items)
             box.Items.Add(new ComboBoxItem { Content = Loc.Get(key), Tag = value });
+    }
+
+    private void AddLanguage(LanguagePreference id, LanguageOption option)
+    {
+        var item = new ComboBoxItem { Content = option, Tag = id };
+        TextSearch.SetText(item, option.Name); // type a letter to jump to a language
+        System.Windows.Automation.AutomationProperties.SetName(item, option.Name);
+        LanguageBox.Items.Add(item);
     }
 
     private static void Numbers(ComboBox box, params int[] values)
@@ -169,6 +183,46 @@ public partial class SettingsView : UserControl
         box.Unchecked += Changed;
     }
 
+    private void Hook(TextBox box, Action<string> apply)
+    {
+        box.TextChanged += (_, _) =>
+        {
+            if (_loading)
+                return;
+            _loading = true;
+            try { apply(box.Text); }
+            finally { _loading = false; }
+        };
+        box.LostKeyboardFocus += (_, _) => LoadValues(); // show "notepad.exe" again if the box was cleared
+    }
+
+    private void BrowseEditor_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = Loc.Get("EditorFilter") };
+        string current = Environment.ExpandEnvironmentVariables(Settings.Current.EditorPath.Trim('"'));
+        if (Path.IsPathRooted(current) && File.Exists(current))
+        {
+            dialog.InitialDirectory = Path.GetDirectoryName(current);
+            dialog.FileName = Path.GetFileName(current);
+        }
+        else
+            dialog.InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+            return;
+        Settings.Update(s => s.EditorPath = dialog.FileName, SettingsArea.Other);
+        LoadValues();
+    }
+
+    private void UseNotepad_Click(object sender, RoutedEventArgs e)
+    {
+        Settings.Update(s =>
+        {
+            s.EditorPath = AppSettings.DefaultEditor;
+            s.EditorArguments = AppSettings.DefaultEditorArguments;
+        }, SettingsArea.Other);
+        LoadValues();
+    }
+
     private void UpdateAssociation()
     {
         var state = FileAssociation.State;
@@ -193,6 +247,8 @@ public partial class SettingsView : UserControl
 
     private void AssocDefault_Click(object sender, RoutedEventArgs e) => FileAssociation.OpenDefaultAppsSettings();
 
+    private void RestartNow_Click(object sender, RoutedEventArgs e) => Program.Restart();
+
     private void ClearRecent_Click(object sender, RoutedEventArgs e) => RecentFiles.Clear();
 
     private void ClearCache_Click(object sender, RoutedEventArgs e)
@@ -215,4 +271,14 @@ public partial class SettingsView : UserControl
         Directory.CreateDirectory(Settings.DataFolder);
         Process.Start(new ProcessStartInfo("explorer.exe", "\"" + Settings.DataFolder + "\"") { UseShellExecute = false });
     }
+}
+
+/// <summary>A row in the language list; drawn by the DataTemplate in SettingsView.xaml.</summary>
+public sealed class LanguageOption(string name, System.Windows.Media.ImageSource? flag, bool aiTranslated)
+{
+    public string Name { get; } = name;
+    public System.Windows.Media.ImageSource? Flag { get; } = flag;
+    public Visibility GlobeVisibility => Flag is null ? Visibility.Visible : Visibility.Collapsed;
+    public Visibility AiVisibility => aiTranslated ? Visibility.Visible : Visibility.Collapsed;
+    public override string ToString() => Name; // screen readers and keyboard search
 }

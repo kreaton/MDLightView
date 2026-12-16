@@ -44,19 +44,22 @@ internal static class BackgroundUpdate
     /// Call when the app has closed. If a download finished, hands it to Velopack's updater, which waits
     /// for this process to exit and installs it silently without restarting the app.
     /// A download that hasn't finished is dropped and starts over at the next start.
+    /// With <paramref name="restart"/>, the updater starts the app again afterwards with <paramref name="restartArgs"/>.
+    /// Returns true if the updater was started.
     /// </summary>
-    public static void ApplyOnExit()
+    public static bool ApplyOnExit(bool restart = false, string[]? restartArgs = null)
     {
         if (_manager is null || _download is not { IsCompletedSuccessfully: true, Result: { } update })
-            return;
+            return false;
 
         try
         {
-            _manager.WaitExitThenApplyUpdates(update.TargetFullRelease, silent: true, restart: false);
+            _manager.WaitExitThenApplyUpdates(update.TargetFullRelease, silent: true, restart: restart, restartArgs: restartArgs);
+            return true;
         }
         catch
         {
-            // Never stop the app from closing over an update
+            return false; // never stop the app from closing over an update
         }
     }
 }

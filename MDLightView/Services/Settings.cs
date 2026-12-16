@@ -5,7 +5,8 @@ namespace MDLightView.Services;
 
 public enum ThemePreference { System, Light, Dark }
 
-public enum LanguagePreference { Auto, English, Italian, Danish }
+// Stored by name in settings.json: add new languages anywhere, but never rename one.
+public enum LanguagePreference { Auto, English, Italian, Danish, German, French, Dutch, Spanish, Swedish, Norwegian, Polish }
 
 public enum RendererKind { Markdig, GitHub }
 
@@ -43,6 +44,11 @@ public sealed class AppSettings
     public int CacheDays { get; set; } = 7;
     public int CacheSizeMB { get; set; } = 50;
     public double PdfMarginMm { get; set; } = 10;
+
+    public const string DefaultEditor = "notepad.exe";
+    public const string DefaultEditorArguments = "\"{file}\"";
+    public string EditorPath { get; set; } = DefaultEditor;
+    public string EditorArguments { get; set; } = DefaultEditorArguments;
 
     public WindowPlacement? Window { get; set; }
     public List<string> Session { get; set; } = [];
@@ -85,6 +91,9 @@ public static class Settings
         Current.CacheDays = Math.Clamp(Current.CacheDays, 1, 365);
         Current.CacheSizeMB = Math.Clamp(Current.CacheSizeMB, 1, 2000);
         Current.PdfMarginMm = Math.Clamp(Current.PdfMarginMm, 0, 50);
+        if (string.IsNullOrWhiteSpace(Current.EditorPath))
+            Current.EditorPath = AppSettings.DefaultEditor;
+        Current.EditorArguments ??= AppSettings.DefaultEditorArguments;
     }
 
     public static void Save()

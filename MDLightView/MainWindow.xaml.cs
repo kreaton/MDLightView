@@ -62,7 +62,8 @@ public partial class MainWindow : Window
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         var settings = Settings.Current;
-        if (settings.RestoreSession && settings.Session.Count > 0)
+        bool restarted = _startupArgs.Contains(Program.RestoreSessionArg);
+        if ((settings.RestoreSession || restarted) && settings.Session.Count > 0)
         {
             var session = settings.Session.Where(File.Exists).ToList();
             foreach (string path in session)
@@ -76,6 +77,10 @@ public partial class MainWindow : Window
         foreach (string missing in args.Where(a => !File.Exists(a) && !Directory.Exists(a)))
             ShowWindowStatus(Loc.Format("FileNotFound", missing));
         OpenFiles(args);
+
+        // Restarted from the Settings tab: come back to it.
+        if (_startupArgs.Contains(Program.OpenSettingsArg))
+            Settings_Click(this, e);
 
         if (Program.IsFirstRun && FileAssociation.State == AssociationState.NotRegistered)
             Dispatcher.BeginInvoke(OfferFileAssociation, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
@@ -255,9 +260,10 @@ public partial class MainWindow : Window
                 CloseTab(other);
         }, _tabs.Count > 1);
 
-        if (tab.Document?.CurrentPath is string path)
+        if (tab.Document is { IsUntitled: false, CurrentPath: string path })
         {
             menu.Items.Add(new Separator());
+            Add("Edit", () => OpenInEditor(path), File.Exists(path));
             Add("CopyPath", () => Clipboard.SetText(path));
             Add("RevealInExplorer", () => FileTypes.RevealInExplorer(path), File.Exists(path));
         }
@@ -297,7 +303,13 @@ public partial class MainWindow : Window
 
         if (tab.Document is { } document)
         {
-            if (document.CurrentPath != null)
+            if (document.IsDirty)
+            {
+                Select(tab); // show which document the question is about
+                if (!document.ConfirmClose())
+                    return;
+            }
+            if (document is { CurrentPath: not null, IsUntitled: false })
                 _closedDocuments.Push(document.CurrentPath);
             document.StateChanged -= OnDocumentStateChanged;
             document.Close();
@@ -330,7 +342,7 @@ public partial class MainWindow : Window
         if (tab is null)
             return;
         tab.Chip.Title = view.Title;
-        tab.Chip.ToolTip = view.CurrentPath;
+        tab.Chip.ToolTip = view.IsUntitled ? Loc.Get("NotSaved") : view.CurrentPath;
         if (tab == _selected)
             UpdateUi();
     }
@@ -344,12 +356,16 @@ public partial class MainWindow : Window
         var document = _selected?.Document;
         bool ready = document is { HasDocument: true, IsBusy: false };
         BtnReload.IsEnabled = ready;
+        BtnEdit.IsEnabled = document is { IsUntitled: false, CurrentPath: string current } && File.Exists(current);
+        BtnSave.IsEnabled = document is { IsDirty: true };
+        BtnEditorPanel.IsEnabled = document?.CurrentPath != null;
+        BtnEditorPanel.ToolTip = Loc.Get(document is { IsEditorOpen: true } ? "EditorPanelClose" : "EditorPanel");
         BtnPrint.IsEnabled = ready;
         BtnPdf.IsEnabled = ready;
 
         string? status = document is null
             ? (empty ? _windowStatus : null)
-            : document.StatusText ?? (document.IsBusy ? Loc.Get("Loading") : document.CurrentPath);
+            : document.StatusText ?? (document.IsBusy ? Loc.Get("Loading") : document.IsUntitled ? Loc.Get("NotSaved") : document.CurrentPath);
         bool isError = document is null ? _windowStatus != null && empty : document.StatusIsError;
         StatusText.Text = status ?? string.Empty;
         StatusIcon.Visibility = isError ? Visibility.Visible : Visibility.Collapsed;
@@ -517,6 +533,83 @@ public partial class MainWindow : Window
 
     private void Reload_Click(object sender, RoutedEventArgs e) => _ = _selected?.Document?.ReloadAsync();
 
+    private void Paste_Click(object sender, RoutedEventArgs e) => PasteFromClipboard();
+
+    private void Save_Click(object sender, RoutedEventArgs e) => _selected?.Document?.Save(saveAs: false);
+
+    private void EditorPanel_Click(object sender, RoutedEventArgs e) => _selected?.Document?.ToggleEditor();
+
+    /// <summary>
+    /// Ctrl+V: Markdown files copied in File Explorer open as tabs; copied text opens as a new,
+    /// unsaved document that Save writes to a file.
+    /// </summary>
+    private void PasteFromClipboard()
+    {
+        try
+        {
+            if (Clipboard.ContainsFileDropList())
+            {
+                var files = Clipboard.GetFileDropList().Cast<string>()
+                    .Where(f => Directory.Exists(f) || (File.Exists(f) && FileTypes.IsMarkdown(f))).ToList();
+                if (files.Count > 0)
+                {
+                    OpenFiles(files);
+                    return;
+                }
+            }
+            if (Clipboard.ContainsText() && Clipboard.GetText() is { } text && !string.IsNullOrWhiteSpace(text))
+            {
+                OpenUntitled(text);
+                return;
+            }
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            // Another app has the clipboard open; fall through to the message.
+        }
+        MessageBox.Show(this, Loc.Get("ClipboardEmpty"), "MD LightView", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private int _untitledCount;
+
+    private void OpenUntitled(string text)
+    {
+        // The path only names the tab and is where Save suggests to put it; nothing is written yet.
+        string folder = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        string path;
+        do
+        {
+            path = Path.Combine(folder, Loc.Format("Untitled", ++_untitledCount) + ".md");
+        }
+        while (File.Exists(path) || _tabs.Any(t => string.Equals(t.Document?.CurrentPath, path, StringComparison.OrdinalIgnoreCase)));
+
+        var view = new DocumentView();
+        var chip = new TabChip(DocumentGlyph) { Title = "• " + Path.GetFileName(path), ToolTip = Loc.Get("NotSaved") };
+        view.StateChanged += OnDocumentStateChanged;
+        view.OpenInNewTabRequested += (p, f) => OpenDocument(p, f);
+        AddTab(new AppTab(chip, view), activate: true);
+        _ = view.OpenUntitledAsync(text, path);
+    }
+
+    private void Edit_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selected?.Document?.CurrentPath is string path)
+            OpenInEditor(path);
+    }
+
+    private void OpenInEditor(string path)
+    {
+        try
+        {
+            ExternalEditor.Open(path);
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            MessageBox.Show(this, Loc.Format("EditorFailed", Settings.Current.EditorPath, ex.Message), "MD LightView",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
     private void Settings_Click(object sender, RoutedEventArgs e) => OpenSingletonTab<SettingsView>(SettingsGlyph, "SettingsTab");
 
     private void About_Click(object sender, RoutedEventArgs e) => OpenSingletonTab<AboutView>(AboutGlyph, "AboutTab");
@@ -584,8 +677,16 @@ public partial class MainWindow : Window
         bool alt = modifiers.HasFlag(ModifierKeys.Alt);
         var document = _selected?.Document;
 
+        bool inTextBox = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
+
         bool handled = true;
-        if (ctrl && !shift && key == Key.O)
+        if (ctrl && key == Key.S)
+            document?.Save(saveAs: shift);
+        else if (ctrl && !shift && key == Key.V && !inTextBox)
+            PasteFromClipboard();
+        else if (ctrl && shift && key == Key.E)
+            document?.ToggleEditor();
+        else if (ctrl && !shift && key == Key.O)
             ShowOpenDialog();
         else if (ctrl && (key == Key.W || key == Key.F4))
         {
@@ -614,6 +715,8 @@ public partial class MainWindow : Window
             Select(key == Key.D9 ? _tabs[^1] : _tabs[Math.Min(key - Key.D1, _tabs.Count - 1)]);
         else if (key == Key.F5 || (ctrl && key == Key.R))
             _ = document?.ReloadAsync();
+        else if (key == Key.F4 && modifiers == ModifierKeys.None)
+            Edit_Click(this, e);
         else if (ctrl && key == Key.P)
             Print_Click(this, e);
         else if (ctrl && key == Key.E)
@@ -675,6 +778,16 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        foreach (var tab in _tabs.Where(t => t.Document is { IsDirty: true }).ToList())
+        {
+            Select(tab);
+            if (!tab.Document!.ConfirmClose())
+            {
+                e.Cancel = true;
+                return;
+            }
+        }
+
         var settings = Settings.Current;
         var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
         settings.Window = new WindowPlacement
@@ -686,7 +799,7 @@ public partial class MainWindow : Window
             Maximized = WindowState == WindowState.Maximized
         };
 
-        var documents = _tabs.Where(t => t.Document?.CurrentPath != null).ToList();
+        var documents = _tabs.Where(t => t.Document is { CurrentPath: not null, IsUntitled: false }).ToList();
         settings.Session = documents.Select(t => t.Document!.CurrentPath!).ToList();
         settings.SessionActiveIndex = _selected is null ? 0 : Math.Max(0, documents.IndexOf(_selected));
         Settings.Save();

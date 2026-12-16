@@ -22,6 +22,16 @@ public partial class DocumentView : UserControl
     private int _renderSequence;
     private bool _closed;
 
+    // Text shown instead of the file on disk: unsaved edits, or a pasted document that has no file yet.
+    private string? _buffer;
+    private string? _bufferPath;
+    // The file's text as last read or saved, to tell whether the buffer differs from it.
+    private string? _diskText;
+    private bool _diskHasBom;
+    private bool _changedOnDisk;
+    private bool _syncingEditor;
+    private readonly DispatcherTimer _liveTimer;
+
     public DocumentView()
     {
         InitializeComponent();
@@ -34,17 +44,35 @@ public partial class DocumentView : UserControl
         _reloadTimer.Tick += async (_, _) =>
         {
             _reloadTimer.Stop();
+            await ReloadFromDiskAsync();
+        };
+
+        // Live preview: re-render a moment after typing stops.
+        _liveTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher) { Interval = TimeSpan.FromMilliseconds(400) };
+        _liveTimer.Tick += async (_, _) =>
+        {
+            _liveTimer.Stop();
             await ReloadAsync();
         };
     }
 
     public string? CurrentPath { get; private set; }
-    public string Title => CurrentPath is null ? Loc.Get("Loading") : Path.GetFileName(CurrentPath);
+    public string Title => CurrentPath is null ? Loc.Get("Loading") : (IsDirty ? "• " : "") + Path.GetFileName(CurrentPath);
+
+    /// <summary>A pasted document that has not been saved to a file yet.</summary>
+    public bool IsUntitled { get; private set; }
+
+    /// <summary>The text differs from the file, or there is no file yet.</summary>
+    public bool IsDirty => IsUntitled || (_buffer != null && _bufferPath == CurrentPath &&
+                                          Normalize(_buffer) != Normalize(_diskText ?? string.Empty));
+
+    public bool IsEditorOpen => EditorPanel.Visibility == Visibility.Visible;
     public string? StatusText { get; private set; }
     public bool StatusIsError { get; private set; }
     public bool IsBusy { get; private set; }
-    public bool CanGoBack => Web.CoreWebView2?.CanGoBack == true;
-    public bool CanGoForward => Web.CoreWebView2?.CanGoForward == true;
+    // History would show other files; unsaved text would be lost, so it waits until it is saved.
+    public bool CanGoBack => !IsDirty && Web.CoreWebView2?.CanGoBack == true;
+    public bool CanGoForward => !IsDirty && Web.CoreWebView2?.CanGoForward == true;
     public bool HasDocument => CurrentPath != null && Web.CoreWebView2 != null;
 
     /// <summary>Title, path, history, busy state or status changed.</summary>
@@ -96,8 +124,31 @@ public partial class DocumentView : UserControl
         return RenderAsync(full, fragment, keepScroll: false, replace: false);
     }
 
+    /// <summary>Shows text that has no file yet. <paramref name="path"/> is where Save suggests to put it.</summary>
+    public Task OpenUntitledAsync(string text, string path)
+    {
+        IsUntitled = true;
+        _buffer = text;
+        _bufferPath = path;
+        SetCurrentPath(path);
+        return RenderAsync(path, null, keepScroll: false, replace: false);
+    }
+
     public Task ReloadAsync() =>
         CurrentPath is null ? Task.CompletedTask : RenderAsync(CurrentPath, null, keepScroll: true, replace: true);
+
+    /// <summary>The file changed on disk. Unsaved edits win, with a warning; otherwise the new file is shown.</summary>
+    private Task ReloadFromDiskAsync()
+    {
+        if (IsDirty)
+        {
+            _changedOnDisk = true;
+            SetStatus(Loc.Get("ChangedOnDisk"), true);
+            return Task.CompletedTask;
+        }
+        _buffer = null;
+        return ReloadAsync();
+    }
 
     private async Task RenderAsync(string path, string? fragment, bool keepScroll, bool replace)
     {
@@ -115,7 +166,18 @@ public partial class DocumentView : UserControl
             string markdown;
             try
             {
-                markdown = await ReadTextAsync(path);
+                if (_buffer != null && _bufferPath == path)
+                {
+                    markdown = _buffer;
+                }
+                else
+                {
+                    (markdown, _diskHasBom) = await ReadTextAsync(path);
+                    _diskText = markdown;
+                    _buffer = null;
+                    _changedOnDisk = false;
+                    ShowInEditor(markdown); // keeps an open editor in step with the file
+                }
             }
             catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
             {
@@ -155,8 +217,11 @@ public partial class DocumentView : UserControl
                 core.Navigate(url);
 
             SetCurrentPath(path);
-            SetStatus(result.Success ? (result.FromCache ? Loc.Get("FromCache") : null) : result.Error, !result.Success);
-            if (!replace)
+            if (_changedOnDisk)
+                SetStatus(Loc.Get("ChangedOnDisk"), true);
+            else
+                SetStatus(result.Success ? (result.FromCache ? Loc.Get("FromCache") : null) : result.Error, !result.Success);
+            if (!replace && !IsUntitled)
                 RecentFiles.Add(path);
         }
         catch (WebView2RuntimeNotFoundException)
@@ -175,7 +240,7 @@ public partial class DocumentView : UserControl
     }
 
     /// <summary>Reads the file, retrying briefly while an editor still holds it locked.</summary>
-    private static async Task<string> ReadTextAsync(string path)
+    private static async Task<(string Text, bool HasBom)> ReadTextAsync(string path)
     {
         for (int attempt = 0; ; attempt++)
         {
@@ -183,8 +248,12 @@ public partial class DocumentView : UserControl
             {
                 await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read,
                     FileShare.ReadWrite | FileShare.Delete, 4096, useAsync: true);
+                var start = new byte[3];
+                int read = await stream.ReadAsync(start);
+                bool bom = read == 3 && start[0] == 0xEF && start[1] == 0xBB && start[2] == 0xBF;
+                stream.Position = 0;
                 using var reader = new StreamReader(stream, detectEncodingFromByteOrderMarks: true);
-                return await reader.ReadToEndAsync();
+                return (await reader.ReadToEndAsync(), bom);
             }
             catch (IOException) when (attempt < 4 && File.Exists(path))
             {
@@ -226,6 +295,9 @@ public partial class DocumentView : UserControl
         {
             SetCurrentPath(page.DocumentPath);
             SetStatus(null, false);
+            _diskText = null;
+            if (IsEditorOpen)
+                _ = LoadEditorFromDiskAsync();
         }
         RaiseStateChanged();
     }
@@ -328,7 +400,7 @@ public partial class DocumentView : UserControl
                 return;
             }
 
-            if (newTab || Settings.Current.LinksInNewTab)
+            if (newTab || Settings.Current.LinksInNewTab || IsDirty)
                 OpenInNewTabRequested?.Invoke(path, fragment);
             else if (fragment != null && string.Equals(path, CurrentPath, StringComparison.OrdinalIgnoreCase))
                 await Web.CoreWebView2.ExecuteScriptAsync("location.hash = " + JsonSerializer.Serialize(fragment));
@@ -341,9 +413,17 @@ public partial class DocumentView : UserControl
         }
     }
 
-    public void GoBack() => Web.CoreWebView2?.GoBack();
+    public void GoBack()
+    {
+        if (CanGoBack)
+            Web.CoreWebView2.GoBack();
+    }
 
-    public void GoForward() => Web.CoreWebView2?.GoForward();
+    public void GoForward()
+    {
+        if (CanGoForward)
+            Web.CoreWebView2.GoForward();
+    }
 
     public async Task PrintAsync()
     {
@@ -387,6 +467,7 @@ public partial class DocumentView : UserControl
                 await ReloadAsync();
                 break;
             case SettingsArea.Rendering:
+                UpdateEditorHeader();
                 await ReloadAsync();
                 break;
         }
@@ -394,6 +475,11 @@ public partial class DocumentView : UserControl
 
     private void Watch(string path)
     {
+        if (IsUntitled)
+        {
+            StopWatching(); // no file to watch until it is saved
+            return;
+        }
         if (Settings.Current.AutoReload && _watcher != null &&
             string.Equals(_watchedPath, path, StringComparison.OrdinalIgnoreCase))
             return;
@@ -477,10 +563,228 @@ public partial class DocumentView : UserControl
     {
         _closed = true;
         _reloadTimer.Stop();
+        _liveTimer.Stop();
         StopWatching();
         foreach (var page in _pages)
             PreviewServer.Unregister(page.Token);
         _pages.Clear();
         Web.Dispose();
+    }
+
+    // ---------- Editor panel ----------
+
+    public void ToggleEditor()
+    {
+        if (IsEditorOpen)
+            CloseEditor();
+        else
+            _ = OpenEditorAsync();
+    }
+
+    public async Task OpenEditorAsync()
+    {
+        if (CurrentPath is null)
+            return;
+        if (!IsEditorOpen)
+        {
+            EditorPanel.Visibility = Visibility.Visible;
+            Splitter.Visibility = Visibility.Visible;
+            SplitterColumn.Width = GridLength.Auto;
+            EditorColumn.Width = new GridLength(1, GridUnitType.Star);
+            EditorColumn.MinWidth = 220;
+            UpdateEditorHeader();
+
+            if (_buffer != null && _bufferPath == CurrentPath)
+                ShowInEditor(_buffer, force: true);
+            else if (_diskText != null)
+                ShowInEditor(_diskText, force: true);
+            else
+                await LoadEditorFromDiskAsync();
+            RaiseStateChanged();
+        }
+        Editor.Focus();
+    }
+
+    public void CloseEditor()
+    {
+        // Unsaved text stays in the tab (marked with •) and can still be saved with Ctrl+S.
+        EditorPanel.Visibility = Visibility.Collapsed;
+        Splitter.Visibility = Visibility.Collapsed;
+        SplitterColumn.Width = new GridLength(0);
+        EditorColumn.MinWidth = 0;
+        EditorColumn.Width = new GridLength(0);
+        RaiseStateChanged();
+        FocusPreview();
+    }
+
+    private async Task LoadEditorFromDiskAsync()
+    {
+        if (CurrentPath is not string path || IsUntitled)
+            return;
+        try
+        {
+            (string text, _diskHasBom) = await ReadTextAsync(path);
+            if (path != CurrentPath)
+                return;
+            _diskText = text;
+            ShowInEditor(text, force: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus(Loc.Format("FileReadError", Path.GetFileName(path), ex.Message), true);
+        }
+    }
+
+    /// <summary>Puts text in the editor without counting it as an edit. Unsaved edits are kept unless forced.</summary>
+    private void ShowInEditor(string text, bool force = false)
+    {
+        // Same text with other line endings (saving turns typed LF into the file's CRLF): leave it, so the caret stays put.
+        if (!IsEditorOpen || (!force && IsDirty) || Normalize(Editor.Text) == Normalize(text))
+            return;
+        _syncingEditor = true;
+        try
+        {
+            int caret = Editor.CaretIndex;
+            Editor.Text = text;
+            Editor.CaretIndex = Math.Min(caret, text.Length);
+        }
+        finally
+        {
+            _syncingEditor = false;
+        }
+    }
+
+    private void UpdateEditorHeader()
+    {
+        if (CurrentPath != null)
+            EditorTitle.Text = Path.GetFileName(CurrentPath);
+        EditorTitle.ToolTip = CurrentPath;
+        EditorNote.Visibility = Settings.Current.Renderer == RendererKind.GitHub ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void Editor_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_syncingEditor || CurrentPath is null)
+            return;
+        _buffer = Editor.Text;
+        _bufferPath = CurrentPath;
+        RaiseStateChanged();
+
+        // The GitHub API has an hourly limit, so it renders on save instead of while typing.
+        _liveTimer.Stop();
+        if (Settings.Current.Renderer != RendererKind.GitHub)
+            _liveTimer.Start();
+    }
+
+    private void CloseEditor_Click(object sender, RoutedEventArgs e) => CloseEditor();
+
+    private void EditorSave_Click(object sender, RoutedEventArgs e) => Save(saveAs: false);
+
+    // ---------- Saving ----------
+
+    /// <summary>
+    /// Writes the text to the file. A pasted document, or <paramref name="saveAs"/>, asks where first.
+    /// Returns false if the user cancelled or the file could not be written.
+    /// </summary>
+    public bool Save(bool saveAs)
+    {
+        if (CurrentPath is not string path)
+            return false;
+
+        string? text = _buffer != null && _bufferPath == path ? _buffer : _diskText;
+        if (text is null)
+            return true; // nothing loaded, nothing to save
+        if (!IsDirty && !saveAs)
+            return true;
+
+        var owner = Window.GetWindow(this);
+        string target = path;
+        if (IsUntitled || saveAs)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = Loc.Get("SaveTitle"),
+                Filter = Loc.Get("SaveFilter"),
+                DefaultExt = ".md",
+                AddExtension = true,
+                InitialDirectory = Path.GetDirectoryName(path),
+                FileName = IsUntitled ? SuggestFileName(text) ?? Path.GetFileName(path) : Path.GetFileName(path)
+            };
+            if (dialog.ShowDialog(owner) != true)
+                return false;
+            target = dialog.FileName;
+        }
+
+        // Keep the file's line endings; the editor itself always types CRLF.
+        bool crlf = (IsUntitled ? text : _diskText ?? text).Contains("\r\n");
+        string output = Normalize(text);
+        if (crlf)
+            output = output.Replace("\n", "\r\n");
+
+        try
+        {
+            File.WriteAllText(target, output, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: _diskHasBom && !IsUntitled));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            MessageBox.Show(owner, Loc.Format("SaveFailed", Path.GetFileName(target), ex.Message), "MD LightView",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+            return false;
+        }
+
+        bool moved = !string.Equals(target, path, StringComparison.OrdinalIgnoreCase);
+        _diskText = output;
+        _buffer = null;
+        _changedOnDisk = false;
+        IsUntitled = false;
+        if (moved)
+        {
+            SetCurrentPath(target);
+            RecentFiles.Add(target);
+            UpdateEditorHeader();
+        }
+        else
+        {
+            Watch(target);
+        }
+        SetStatus(null, false);
+        _ = ReloadAsync(); // relative links and images now resolve from the file's folder
+        return true;
+    }
+
+    /// <summary>Asks to save unsaved text before the tab closes. False means: don't close.</summary>
+    public bool ConfirmClose()
+    {
+        if (!IsDirty || CurrentPath is null)
+            return true;
+        var answer = MessageBox.Show(Window.GetWindow(this), Loc.Format("SaveChanges", Path.GetFileName(CurrentPath)), "MD LightView",
+            MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+        return answer switch
+        {
+            MessageBoxResult.Yes => Save(saveAs: false),
+            MessageBoxResult.No => true,
+            _ => false
+        };
+    }
+
+    private static string Normalize(string text) => text.Replace("\r\n", "\n");
+
+    /// <summary>A file name from the document's first heading, if it has one.</summary>
+    internal static string? SuggestFileName(string text)
+    {
+        foreach (string raw in text.Split('\n').Take(40))
+        {
+            string line = raw.Trim();
+            if (!line.StartsWith('#'))
+                continue;
+            string title = line.TrimStart('#').Trim().TrimEnd('#').Trim();
+            foreach (char c in Path.GetInvalidFileNameChars())
+                title = title.Replace(c, ' ');
+            title = string.Join(' ', title.Split(' ', StringSplitOptions.RemoveEmptyEntries)).Trim('.', ' ');
+            if (title.Length > 60)
+                title = title[..60].Trim();
+            return title.Length == 0 ? null : title + ".md";
+        }
+        return null;
     }
 }

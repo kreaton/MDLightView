@@ -34,6 +34,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Preview\preview.js" LogicalName="MDLightView.preview.js" />
     <EmbeddedResource Include="Preview\preview.css" LogicalName="MDLightView.preview.css" />
+    <!-- UI strings: one file per language, listed in Loc.Languages. -->
+    <EmbeddedResource Include="Languages\*.json" LogicalName="MDLightView.Languages.%(Filename).json" />
     <!-- Mermaid 12.4.1 and highlight.js 11.12.0, with their licences. -->
     <Content Include="Assets\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="Resources\app.ico" />
