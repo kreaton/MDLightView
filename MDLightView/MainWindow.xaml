@@ -6,7 +6,7 @@
         Title="MD LightView" Width="1120" Height="780" MinWidth="560" MinHeight="360"
         Icon="pack://application:,,,/Resources/app.ico"
         AllowDrop="True" WindowStartupLocation="CenterScreen">
-    <!-- Our own title bar (as in Rider, and Meta File Indexer): the tabs and the window buttons share one red bar. -->
+    <!-- Our own title bar (as in Rider): the tabs and the window buttons share one red bar. -->
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
