@@ -27,6 +27,8 @@ The installer isn't code-signed and not many people have downloaded it yet, so e
 
 The [illustrated install guide](https://kreaton.github.io/WindowsApps/#install) shows each step, and also covers [other blockers](https://kreaton.github.io/WindowsApps/#blocked) such as Smart App Control, antivirus and work PCs.
 
+**You only need to install it once: the app updates itself.** It checks for a newer version each time it starts, downloads it in the background and installs it when you close the app.
+
 On first start the app asks whether it should open `.md` files when you double-click them. That's optional. You can switch it on or off later under **Settings → Markdown files**. If another app is already the default for `.md` files, Windows lets only you change that, so the app opens Windows' Default apps page for you.
 
 Uninstalling the app also removes the `.md` association.
