@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><title>MD LightView</title>
+<defs><linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0.25" stop-color="#C8102E"/><stop offset="0.75" stop-color="#AC0A24"/></linearGradient></defs>
+<rect id="background" width="512" height="512" rx="97" fill="url(#red)"/>
+<path id="letter-m" fill="#FFFFFF" d="M36 128H109.4L176.5 223.3L243.6 128H317V384H245V232.3L201.5 294.1A30.6 30.6 0 0 1 151.5 294.1L108 232.3V384H36Z"/>
+<polygon id="down-arrow" fill="#FFFFFF" points="378,128 450,128 450,304 481,304 414,384 347,304 378,304"/></svg>
