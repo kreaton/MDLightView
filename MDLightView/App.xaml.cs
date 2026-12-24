@@ -29,7 +29,7 @@ public partial class App : Application
         }
 
         // Only the window that stays open checks GitHub; it installs the update after closing.
-        BackgroundUpdate.Start();
+        Updater.Start(BuildInfo.RepoUrl);
         ThemeService.Initialize();
 
         if (!PreviewServer.IsRuntimeInstalled())

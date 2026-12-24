@@ -70,10 +70,10 @@ public partial class AboutView : UserControl
 
     private async void CheckForUpdates_Click(object sender, RoutedEventArgs e)
     {
+        // The tab can be closed while this is waiting for GitHub, so it holds on to the window.
         var owner = Window.GetWindow(this);
         string title = Loc.Get("CheckUpdates");
-        var manager = BackgroundUpdate.CreateManager();
-        if (!manager.IsInstalled)
+        if (!Updater.IsAvailable)
         {
             MessageBox.Show(owner, Loc.Get("UpdateDevBuild"), title);
             return;
@@ -82,17 +82,19 @@ public partial class AboutView : UserControl
         UpdateButton.IsEnabled = false;
         try
         {
-            var update = await manager.CheckForUpdatesAsync();
-            if (update is null)
+            if (await Updater.DownloadLatestAsync() is not { } update)
             {
                 MessageBox.Show(owner, Loc.Get("UpdateLatest"), title);
                 return;
             }
-            if (MessageBox.Show(owner, Loc.Format("UpdateAvailable", update.TargetFullRelease.Version), title,
-                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (Updater.IsAnotherCopyRunning())
+            {
+                MessageBox.Show(owner, Loc.Format("UpdateOtherCopies", update.Version), title, MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
-            await manager.DownloadUpdatesAsync(update);
-            manager.ApplyUpdatesAndRestart(update);
+            }
+            if (MessageBox.Show(owner, Loc.Format("UpdateAvailable", update.Version), title,
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                Program.Restart();
         }
         catch (Exception ex)
         {

@@ -247,7 +247,7 @@ public partial class SettingsView : UserControl
 
     private void AssocDefault_Click(object sender, RoutedEventArgs e) => FileAssociation.OpenDefaultAppsSettings();
 
-    private void RestartNow_Click(object sender, RoutedEventArgs e) => Program.Restart();
+    private void RestartNow_Click(object sender, RoutedEventArgs e) => Program.Restart(openSettings: true);
 
     private void ClearRecent_Click(object sender, RoutedEventArgs e) => RecentFiles.Clear();
 
