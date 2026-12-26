@@ -347,12 +347,13 @@ public partial class MainWindow : Window
         _askingCloseTabs = true; // holding the keys down must not stack up questions
         try
         {
-            switch (CloseTabsDialog.Ask(this, hasOthers: _tabs.Count > 1))
+            switch (ChoiceDialog.Ask(this, "CloseTabsQuestion", defaultChoice: 2,
+                ("CloseOthers", _tabs.Count > 1), ("CloseAll", true), ("LeaveAsIs", true)))
             {
-                case CloseTabsChoice.Others:
+                case 0:
                     CloseOtherTabs(current);
                     break;
-                case CloseTabsChoice.All:
+                case 1:
                     CloseAllTabs();
                     break;
             }
@@ -838,6 +839,7 @@ public partial class MainWindow : Window
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
+        var current = _selected;
         foreach (var tab in _tabs.Where(t => t.Document is { IsDirty: true }).ToList())
         {
             Select(tab);
@@ -846,6 +848,15 @@ public partial class MainWindow : Window
                 e.Cancel = true;
                 return;
             }
+        }
+        if (current != null && current != _selected)
+            Select(current); // back from the questions about unsaved text
+
+        var documents = _tabs.Where(t => t.Document is { CurrentPath: not null, IsUntitled: false }).ToList();
+        if (AskTabsToKeep(documents) is not { } kept)
+        {
+            e.Cancel = true;
+            return;
         }
 
         var settings = Settings.Current;
@@ -859,9 +870,8 @@ public partial class MainWindow : Window
             Maximized = WindowState == WindowState.Maximized
         };
 
-        var documents = _tabs.Where(t => t.Document is { CurrentPath: not null, IsUntitled: false }).ToList();
-        settings.Session = documents.Select(t => t.Document!.CurrentPath!).ToList();
-        settings.SessionActiveIndex = _selected is null ? 0 : Math.Max(0, documents.IndexOf(_selected));
+        settings.Session = kept.Select(t => t.Document!.CurrentPath!).ToList();
+        settings.SessionActiveIndex = _selected is null ? 0 : Math.Max(0, kept.IndexOf(_selected));
         Settings.Save();
 
         Settings.Changed -= OnSettingsChanged;
@@ -869,5 +879,25 @@ public partial class MainWindow : Window
         RecentFiles.Changed -= RefreshStartRecent;
         foreach (var document in Documents())
             document.Close();
+    }
+
+    /// <summary>
+    /// Asks which tabs to reopen at the next start. Null means: don't close the window. Only asks when there is
+    /// a choice to make, and never when the app restarts itself or Windows is shutting down.
+    /// </summary>
+    private List<AppTab>? AskTabsToKeep(List<AppTab> documents)
+    {
+        if (documents.Count < 2 || !Settings.Current.RestoreSession || Program.IsRestarting || App.IsSessionEnding)
+            return documents;
+
+        bool onDocument = _selected != null && documents.Contains(_selected);
+        return ChoiceDialog.Ask(this, "KeepTabsQuestion", defaultChoice: 0,
+            ("KeepAllTabs", true), ("KeepCurrentTab", onDocument), ("KeepNoTabs", true), ("Cancel", true)) switch
+        {
+            0 => documents,
+            1 => [_selected!],
+            2 => [],
+            _ => null
+        };
     }
 }

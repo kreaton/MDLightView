@@ -10,6 +10,9 @@ public partial class App : Application
 {
     private SingleInstance? _singleInstance;
 
+    /// <summary>True when Windows is shutting down or the user is signing out.</summary>
+    public static bool IsSessionEnding { get; private set; }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -46,6 +49,12 @@ public partial class App : Application
 
         if (_singleInstance?.IsFirst == true)
             _singleInstance.Listen(paths => Dispatcher.BeginInvoke(() => window.OpenFromOtherInstance(paths)));
+    }
+
+    protected override void OnSessionEnding(SessionEndingCancelEventArgs e)
+    {
+        IsSessionEnding = true;
+        base.OnSessionEnding(e);
     }
 
     protected override void OnExit(ExitEventArgs e)

@@ -17,6 +17,9 @@ internal static class Program
     /// <summary>The arguments to start the app again with, or null when it just closes.</summary>
     private static string[]? _restartArgs;
 
+    /// <summary>True while the window closes only to start again, so all its tabs must come back.</summary>
+    public static bool IsRestarting => _restartArgs != null;
+
     /// <summary>
     /// Closes the window (which saves the session) and starts the app again once this process has shut down,
     /// with a downloaded update installed.

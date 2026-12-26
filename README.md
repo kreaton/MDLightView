@@ -46,7 +46,7 @@ Uninstalling the app also removes the `.md` association.
 - Paste Markdown (clipboard button, Ctrl+V) to open it as a new, unsaved document; Save suggests a file name from its first heading. Markdown files copied in File Explorer open as tabs
 - External editor button and F4 open the document in another program: Notepad by default, any program and arguments under **Settings → External editor**
 - Auto-reload when a file changes on disk, keeping the scroll position
-- Recent files, session restore, one window for all files
+- Recent files, session restore (closing the window asks which tabs to keep for next time), one window for all files
 - Light, dark or Windows theme (Fluent), interface in ten languages with flags in the language list; **Restart now** switches language and keeps your tabs
 - Settings and About pages as tabs
 
