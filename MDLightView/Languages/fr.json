@@ -17,6 +17,7 @@
   "RendererGitHub": "API GitHub (en ligne)",
   "CloseTab": "Fermer l'onglet (Ctrl+W)",
   "CloseOthers": "Fermer les _autres onglets",
+  "CloseOthersMenu": "Fermer les _autres onglets… (Ctrl+Maj+W)",
   "CloseAll": "Fermer _tous les onglets",
   "CloseTabsQuestion": "Quels onglets voulez-vous fermer ?",
   "LeaveAsIs": "Laisser tel quel",

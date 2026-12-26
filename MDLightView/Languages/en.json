@@ -17,6 +17,7 @@
   "RendererGitHub": "GitHub API (online)",
   "CloseTab": "Close tab (Ctrl+W)",
   "CloseOthers": "Close _other tabs",
+  "CloseOthersMenu": "Close _other tabs… (Ctrl+Shift+W)",
   "CloseAll": "Close _all tabs",
   "CloseTabsQuestion": "Which tabs do you want to close?",
   "LeaveAsIs": "Leave as is",

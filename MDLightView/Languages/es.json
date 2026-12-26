@@ -17,6 +17,7 @@
   "RendererGitHub": "API de GitHub (en línea)",
   "CloseTab": "Cerrar pestaña (Ctrl+W)",
   "CloseOthers": "Cerrar las _demás pestañas",
+  "CloseOthersMenu": "Cerrar las _demás pestañas… (Ctrl+Shift+W)",
   "CloseAll": "Cerrar _todas las pestañas",
   "CloseTabsQuestion": "¿Qué pestañas quieres cerrar?",
   "LeaveAsIs": "Dejar como está",

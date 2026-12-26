@@ -17,6 +17,7 @@
   "RendererGitHub": "GitHub-API (på nett)",
   "CloseTab": "Lukk fane (Ctrl+W)",
   "CloseOthers": "Lukk _andre faner",
+  "CloseOthersMenu": "Lukk _andre faner… (Ctrl+Shift+W)",
   "CloseAll": "Lukk a_lle faner",
   "CloseTabsQuestion": "Hvilke faner vil du lukke?",
   "LeaveAsIs": "La være som det er",

@@ -257,7 +257,7 @@ public partial class MainWindow : Window
         }
 
         Add("CloseTab", () => CloseTab(tab));
-        Add("CloseOthers", () => CloseOtherTabs(tab), _tabs.Count > 1);
+        Add("CloseOthersMenu", () => AskCloseTabs(tab), _tabs.Count > 1);
 
         if (tab.Document is { IsUntitled: false, CurrentPath: string path })
         {
@@ -339,10 +339,10 @@ public partial class MainWindow : Window
     /// <summary>Closes every tab, the selected one last so the others don't flash by.</summary>
     private void CloseAllTabs() => _ = _tabs.OrderBy(t => t == _selected).ToList().All(CloseTab);
 
-    /// <summary>Ctrl+Shift+W: asks whether to close the other tabs, all tabs or none.</summary>
-    private void AskCloseTabs()
+    /// <summary>Ctrl+Shift+W and the tab menu: asks whether to close the tabs other than this one, all tabs or none.</summary>
+    private void AskCloseTabs(AppTab? current)
     {
-        if (_askingCloseTabs || _selected is not { } current)
+        if (_askingCloseTabs || current is null)
             return;
         _askingCloseTabs = true; // holding the keys down must not stack up questions
         try
@@ -747,7 +747,7 @@ public partial class MainWindow : Window
         else if (ctrl && !shift && key == Key.O)
             ShowOpenDialog();
         else if (ctrl && shift && key == Key.W)
-            Dispatcher.BeginInvoke(AskCloseTabs); // after the preview has finished handling the key
+            Dispatcher.BeginInvoke(() => AskCloseTabs(_selected)); // after the preview has finished handling the key
         else if (ctrl && (key == Key.W || key == Key.F4))
         {
             if (_selected != null)

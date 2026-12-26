@@ -17,6 +17,7 @@
   "RendererGitHub": "API GitHub (online)",
   "CloseTab": "Zamknij kartę (Ctrl+W)",
   "CloseOthers": "Zamknij _pozostałe karty",
+  "CloseOthersMenu": "Zamknij _pozostałe karty… (Ctrl+Shift+W)",
   "CloseAll": "Zamknij w_szystkie karty",
   "CloseTabsQuestion": "Które karty chcesz zamknąć?",
   "LeaveAsIs": "Zostaw bez zmian",

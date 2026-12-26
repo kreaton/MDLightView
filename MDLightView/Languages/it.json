@@ -17,6 +17,7 @@
   "RendererGitHub": "API GitHub (online)",
   "CloseTab": "Chiudi scheda (Ctrl+W)",
   "CloseOthers": "Chiudi le _altre schede",
+  "CloseOthersMenu": "Chiudi le _altre schede… (Ctrl+Shift+W)",
   "CloseAll": "Chiudi _tutte le schede",
   "CloseTabsQuestion": "Quali schede vuoi chiudere?",
   "LeaveAsIs": "Lascia così",

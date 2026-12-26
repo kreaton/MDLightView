@@ -33,6 +33,8 @@ public sealed class CloseTabsDialog : Window
         var leave = AddButton(buttons, "LeaveAsIs", CloseTabsChoice.None);
         leave.IsDefault = true;
         leave.IsCancel = true;
+        // WPF draws the focus frame only after keyboard use, so the accent colour marks the default.
+        leave.SetResourceReference(StyleProperty, "AccentButtonStyle");
 
         var content = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
         content.Children.Add(new TextBlock

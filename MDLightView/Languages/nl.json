@@ -17,6 +17,7 @@
   "RendererGitHub": "GitHub-API (online)",
   "CloseTab": "Tabblad sluiten (Ctrl+W)",
   "CloseOthers": "_Andere tabbladen sluiten",
+  "CloseOthersMenu": "_Andere tabbladen sluiten… (Ctrl+Shift+W)",
   "CloseAll": "A_lle tabbladen sluiten",
   "CloseTabsQuestion": "Welke tabbladen wil je sluiten?",
   "LeaveAsIs": "Zo laten",

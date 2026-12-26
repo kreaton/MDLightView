@@ -17,6 +17,7 @@
   "RendererGitHub": "GitHub-API (online)",
   "CloseTab": "Stäng flik (Ctrl+W)",
   "CloseOthers": "Stäng _andra flikar",
+  "CloseOthersMenu": "Stäng _andra flikar… (Ctrl+Shift+W)",
   "CloseAll": "Stäng a_lla flikar",
   "CloseTabsQuestion": "Vilka flikar vill du stänga?",
   "LeaveAsIs": "Lämna som det är",
