@@ -56,6 +56,7 @@ Uninstalling the app also removes the `.md` association.
 | --- | --- |
 | Ctrl+O | Open files |
 | Ctrl+W, Ctrl+F4 | Close tab |
+| Ctrl+Shift+W | Close other tabs or all tabs (asks which) |
 | Ctrl+Shift+T | Reopen closed tab |
 | Ctrl+V | New document from the clipboard |
 | Ctrl+S, Ctrl+Shift+S | Save, save as |

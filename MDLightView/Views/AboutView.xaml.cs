@@ -41,7 +41,7 @@ public partial class AboutView : UserControl
 
         (string Keys, string Key)[] shortcuts =
         [
-            ("Ctrl+O", "ScOpen"), ("Ctrl+W", "ScClose"), ("Ctrl+Shift+T", "ScReopen"),
+            ("Ctrl+O", "ScOpen"), ("Ctrl+W", "ScClose"), ("Ctrl+Shift+W", "ScCloseMany"), ("Ctrl+Shift+T", "ScReopen"),
             ("Ctrl+Tab / Ctrl+Shift+Tab", "ScSwitch"), ("Ctrl+1 … Ctrl+9", "ScGoTo"), ("Ctrl+V", "ScPaste"), ("Ctrl+S / Ctrl+Shift+S", "ScSave"), ("Ctrl+Shift+E", "ScEditor"),
             ("F5", "ScReload"), ("F4", "ScEdit"),
             ("Ctrl+P", "ScPrint"), ("Ctrl+E", "ScPdf"), ("Alt+← / Alt+→", "ScBackForward"),

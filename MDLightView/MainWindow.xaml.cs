@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private Point _dragStart;
     private TabChip? _dragChip;
     private bool _syncingRenderer;
+    private bool _askingCloseTabs;
     private string? _windowStatus;
 
     public MainWindow(string[] args)
@@ -256,11 +257,7 @@ public partial class MainWindow : Window
         }
 
         Add("CloseTab", () => CloseTab(tab));
-        Add("CloseOthers", () =>
-        {
-            foreach (var other in _tabs.Where(t => t != tab).ToList())
-                CloseTab(other);
-        }, _tabs.Count > 1);
+        Add("CloseOthers", () => CloseOtherTabs(tab), _tabs.Count > 1);
 
         if (tab.Document is { IsUntitled: false, CurrentPath: string path })
         {
@@ -297,11 +294,12 @@ public partial class MainWindow : Window
         Dispatcher.BeginInvoke(() => tab.Document?.FocusPreview(), System.Windows.Threading.DispatcherPriority.Input);
     }
 
-    private void CloseTab(AppTab tab)
+    /// <summary>Closes a tab. False means the user chose to keep it because of unsaved text.</summary>
+    private bool CloseTab(AppTab tab)
     {
         int index = _tabs.IndexOf(tab);
         if (index < 0)
-            return;
+            return true;
 
         if (tab.Document is { } document)
         {
@@ -309,7 +307,7 @@ public partial class MainWindow : Window
             {
                 Select(tab); // show which document the question is about
                 if (!document.ConfirmClose())
-                    return;
+                    return false;
             }
             if (document is { CurrentPath: not null, IsUntitled: false })
                 _closedDocuments.Push(document.CurrentPath);
@@ -328,6 +326,41 @@ public partial class MainWindow : Window
                 Select(_tabs[Math.Min(index, _tabs.Count - 1)]);
         }
         UpdateUi();
+        return true;
+    }
+
+    /// <summary>Closes every tab but one. Cancelling a question about unsaved text stops there.</summary>
+    private void CloseOtherTabs(AppTab keep)
+    {
+        if (_tabs.Where(t => t != keep).ToList().All(CloseTab))
+            Select(keep);
+    }
+
+    /// <summary>Closes every tab, the selected one last so the others don't flash by.</summary>
+    private void CloseAllTabs() => _ = _tabs.OrderBy(t => t == _selected).ToList().All(CloseTab);
+
+    /// <summary>Ctrl+Shift+W: asks whether to close the other tabs, all tabs or none.</summary>
+    private void AskCloseTabs()
+    {
+        if (_askingCloseTabs || _selected is not { } current)
+            return;
+        _askingCloseTabs = true; // holding the keys down must not stack up questions
+        try
+        {
+            switch (CloseTabsDialog.Ask(this, hasOthers: _tabs.Count > 1))
+            {
+                case CloseTabsChoice.Others:
+                    CloseOtherTabs(current);
+                    break;
+                case CloseTabsChoice.All:
+                    CloseAllTabs();
+                    break;
+            }
+        }
+        finally
+        {
+            _askingCloseTabs = false;
+        }
     }
 
     private void SelectRelative(int offset)
@@ -713,6 +746,8 @@ public partial class MainWindow : Window
             document?.ToggleEditor();
         else if (ctrl && !shift && key == Key.O)
             ShowOpenDialog();
+        else if (ctrl && shift && key == Key.W)
+            Dispatcher.BeginInvoke(AskCloseTabs); // after the preview has finished handling the key
         else if (ctrl && (key == Key.W || key == Key.F4))
         {
             if (_selected != null)
