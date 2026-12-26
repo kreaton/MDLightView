@@ -347,7 +347,7 @@ public partial class MainWindow : Window
         _askingCloseTabs = true; // holding the keys down must not stack up questions
         try
         {
-            switch (ChoiceDialog.Ask(this, "CloseTabsQuestion", defaultChoice: 2,
+            switch (ChoiceDialog.Ask(this, "CloseTabsQuestion", cancelChoice: 2,
                 ("CloseOthers", _tabs.Count > 1), ("CloseAll", true), ("LeaveAsIs", true)))
             {
                 case 0:
@@ -882,21 +882,32 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Asks which tabs to reopen at the next start. Null means: don't close the window. Only asks when there is
-    /// a choice to make, and never when the app restarts itself or Windows is shutting down.
+    /// Asks which tabs to reopen at the next start. Null means: don't close the window. Only asks when a
+    /// document is open, and never when the app restarts itself or Windows is shutting down.
     /// </summary>
     private List<AppTab>? AskTabsToKeep(List<AppTab> documents)
     {
-        if (documents.Count < 2 || !Settings.Current.RestoreSession || Program.IsRestarting || App.IsSessionEnding)
+        if (documents.Count == 0 || !Settings.Current.RestoreSession || Program.IsRestarting || App.IsSessionEnding)
             return documents;
 
-        bool onDocument = _selected != null && documents.Contains(_selected);
-        return ChoiceDialog.Ask(this, "KeepTabsQuestion", defaultChoice: 0,
-            ("KeepAllTabs", true), ("KeepCurrentTab", onDocument), ("KeepNoTabs", true), ("Cancel", true)) switch
+        if (documents.Count == 1)
         {
-            0 => documents,
-            1 => [_selected!],
-            2 => [],
+            return ChoiceDialog.Ask(this, "KeepTabQuestion", cancelChoice: 0,
+                ("Cancel", true), ("KeepNoTabs", true), ("KeepThisTab", true)) switch
+            {
+                2 => documents,
+                1 => [],
+                _ => null
+            };
+        }
+
+        bool onDocument = _selected != null && documents.Contains(_selected);
+        return ChoiceDialog.Ask(this, "KeepTabsQuestion", cancelChoice: 0,
+            ("Cancel", true), ("KeepNoTabs", true), ("KeepCurrentTab", onDocument), ("KeepAllTabs", true)) switch
+        {
+            3 => documents,
+            2 => [_selected!],
+            1 => [],
             _ => null
         };
     }

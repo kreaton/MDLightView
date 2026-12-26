@@ -22,6 +22,8 @@
   "CloseTabsQuestion": "Welke tabbladen wil je sluiten?",
   "LeaveAsIs": "Zo laten",
   "KeepTabsQuestion": "Welke tabbladen moeten de volgende keer worden geopend?",
+  "KeepTabQuestion": "Dit tabblad de volgende keer openen?",
+  "KeepThisTab": "_Dit tabblad behouden",
   "KeepAllTabs": "_Alle tabbladen behouden",
   "KeepCurrentTab": "Alleen _dit tabblad behouden",
   "KeepNoTabs": "_Geen tabbladen behouden",

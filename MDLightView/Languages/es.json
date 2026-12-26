@@ -22,6 +22,8 @@
   "CloseTabsQuestion": "¿Qué pestañas quieres cerrar?",
   "LeaveAsIs": "Dejar como está",
   "KeepTabsQuestion": "¿Qué pestañas deben abrirse la próxima vez?",
+  "KeepTabQuestion": "¿Abrir esta pestaña la próxima vez?",
+  "KeepThisTab": "Conservar _esta pestaña",
   "KeepAllTabs": "Conservar _todas las pestañas",
   "KeepCurrentTab": "Conservar solo _esta pestaña",
   "KeepNoTabs": "_No conservar ninguna",

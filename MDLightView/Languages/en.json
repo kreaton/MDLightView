@@ -22,6 +22,8 @@
   "CloseTabsQuestion": "Which tabs do you want to close?",
   "LeaveAsIs": "Leave as is",
   "KeepTabsQuestion": "Which tabs should open next time?",
+  "KeepTabQuestion": "Open this tab next time?",
+  "KeepThisTab": "Keep _this tab",
   "KeepAllTabs": "Keep _all tabs",
   "KeepCurrentTab": "Keep _current tab only",
   "KeepNoTabs": "Keep _no tabs",

@@ -22,6 +22,8 @@
   "CloseTabsQuestion": "Vilka flikar vill du stänga?",
   "LeaveAsIs": "Lämna som det är",
   "KeepTabsQuestion": "Vilka flikar ska öppnas nästa gång?",
+  "KeepTabQuestion": "Ska den här fliken öppnas nästa gång?",
+  "KeepThisTab": "Behåll _fliken",
   "KeepAllTabs": "Behåll _alla flikar",
   "KeepCurrentTab": "Behåll bara _den här fliken",
   "KeepNoTabs": "Behåll _inga flikar",

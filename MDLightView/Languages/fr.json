@@ -22,6 +22,8 @@
   "CloseTabsQuestion": "Quels onglets voulez-vous fermer ?",
   "LeaveAsIs": "Laisser tel quel",
   "KeepTabsQuestion": "Quels onglets rouvrir la prochaine fois ?",
+  "KeepTabQuestion": "Rouvrir cet onglet la prochaine fois ?",
+  "KeepThisTab": "Garder _cet onglet",
   "KeepAllTabs": "Garder _tous les onglets",
   "KeepCurrentTab": "Garder _seulement cet onglet",
   "KeepNoTabs": "_N'en garder aucun",

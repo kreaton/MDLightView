@@ -22,6 +22,8 @@
   "CloseTabsQuestion": "Które karty chcesz zamknąć?",
   "LeaveAsIs": "Zostaw bez zmian",
   "KeepTabsQuestion": "Które karty otworzyć następnym razem?",
+  "KeepTabQuestion": "Otworzyć tę kartę następnym razem?",
+  "KeepThisTab": "Zachowaj _tę kartę",
   "KeepAllTabs": "Zachowaj _wszystkie karty",
   "KeepCurrentTab": "Zachowaj tylko _tę kartę",
   "KeepNoTabs": "_Nie zachowuj żadnych",

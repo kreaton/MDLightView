@@ -1,19 +1,24 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Interop;
 using MDLightView.Services;
 
 namespace MDLightView.Views;
 
-/// <summary>A question with a row of buttons. The _ in a button's text gives it an Alt key.</summary>
+/// <summary>
+/// A question with a row of buttons. The rightmost is the default (Enter). The _ in a button's text gives
+/// it an Alt key, whose letter is always underlined.
+/// </summary>
 public sealed class ChoiceDialog : Window
 {
     private const int SwRestore = 9; // back to maximized if it was maximized
 
     private int? _choice;
 
-    private ChoiceDialog(Window owner, string question, (string Key, bool Enabled)[] choices, int defaultChoice)
+    private ChoiceDialog(Window owner, string question, (string Key, bool Enabled)[] choices, int cancelChoice)
     {
         Owner = owner;
         Title = "MD LightView";
@@ -30,25 +35,27 @@ public sealed class ChoiceDialog : Window
             string text = Loc.Get(choices[i].Key);
             var button = new Button
             {
-                Content = new AccessText { Text = text }, // the accent style would show the _ of a plain string
+                Content = Label(text),
                 IsEnabled = choices[i].Enabled,
                 MinWidth = 110,
                 Margin = new Thickness(i == 0 ? 0 : 8, 0, 0, 0)
             };
             System.Windows.Automation.AutomationProperties.SetName(button, text.Replace("_", ""));
+            if (text.IndexOf('_') is >= 0 and var mark)
+                AccessKeyManager.Register(text.Substring(mark + 1, 1), button);
             button.Click += (_, _) =>
             {
                 _choice = choice;
                 Close();
             };
-            if (i == defaultChoice)
+            if (i == choices.Length - 1)
             {
                 button.IsDefault = true;
                 // WPF draws the focus frame only after keyboard use, so the accent colour marks the default.
                 button.SetResourceReference(StyleProperty, "AccentButtonStyle");
                 Loaded += (_, _) => button.Focus();
             }
-            if (i == choices.Length - 1)
+            if (i == cancelChoice)
                 button.IsCancel = true;
             buttons.Children.Add(button);
         }
@@ -65,16 +72,32 @@ public sealed class ChoiceDialog : Window
     }
 
     /// <summary>
-    /// Asks and returns the index of the chosen button. The last one is the way out: Esc and the
-    /// dialog's own close button count as choosing it.
+    /// Asks and returns the index of the chosen button. Esc and the dialog's own close button count as
+    /// choosing <paramref name="cancelChoice"/>.
     /// </summary>
-    public static int Ask(Window owner, string question, int defaultChoice, params (string Key, bool Enabled)[] choices)
+    public static int Ask(Window owner, string question, int cancelChoice, params (string Key, bool Enabled)[] choices)
     {
         if (owner.WindowState == WindowState.Minimized)
             ShowWindow(new WindowInteropHelper(owner).Handle, SwRestore); // closed from the taskbar: the question must be visible
-        var dialog = new ChoiceDialog(owner, question, choices, defaultChoice);
+        var dialog = new ChoiceDialog(owner, question, choices, cancelChoice);
         dialog.ShowDialog();
-        return dialog._choice ?? choices.Length - 1;
+        return dialog._choice ?? cancelChoice;
+    }
+
+    /// <summary>The text with its Alt letter underlined; WPF's own access keys show the line only after Alt is pressed.</summary>
+    private static TextBlock Label(string text)
+    {
+        var label = new TextBlock();
+        int mark = text.IndexOf('_');
+        if (mark < 0)
+        {
+            label.Text = text;
+            return label;
+        }
+        label.Inlines.Add(new Run(text[..mark]));
+        label.Inlines.Add(new Run(text.Substring(mark + 1, 1)) { TextDecorations = TextDecorations.Underline });
+        label.Inlines.Add(new Run(text[(mark + 2)..]));
+        return label;
     }
 
     [DllImport("user32.dll")]

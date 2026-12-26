@@ -22,6 +22,8 @@
   "CloseTabsQuestion": "Quali schede vuoi chiudere?",
   "LeaveAsIs": "Lascia così",
   "KeepTabsQuestion": "Quali schede aprire la prossima volta?",
+  "KeepTabQuestion": "Aprire questa scheda la prossima volta?",
+  "KeepThisTab": "Mantieni _questa scheda",
   "KeepAllTabs": "Mantieni _tutte le schede",
   "KeepCurrentTab": "Mantieni solo _questa scheda",
   "KeepNoTabs": "_Non mantenere nessuna scheda",

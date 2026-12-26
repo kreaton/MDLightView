@@ -22,6 +22,8 @@
   "CloseTabsQuestion": "Hvilke faner vil du lukke?",
   "LeaveAsIs": "Lad være som det er",
   "KeepTabsQuestion": "Hvilke faner skal åbnes næste gang?",
+  "KeepTabQuestion": "Skal denne fane åbnes næste gang?",
+  "KeepThisTab": "Behold _fanen",
   "KeepAllTabs": "Behold _alle faner",
   "KeepCurrentTab": "Behold kun _denne fane",
   "KeepNoTabs": "Behold _ingen faner",
