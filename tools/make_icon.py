@@ -1,122 +1,48 @@
-"""Draws the MD LightView icon: a white Markdown "M + down arrow" on a Dannebrog red tile,
-drawn for each size's own pixel grid so it stays sharp at 16 px.
-draw() is the earlier blue page artwork, kept for reference."""
+"""Makes the MD LightView icon: a grey page with a black Markdown "M + down arrow" across it.
+The artwork is logo.png; up to 40 px a plainer version is drawn for each size's own pixel grid,
+so it stays sharp at 16 px."""
+import os
 import sys
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-S = 1024  # master canvas
-
-
-def lerp(a, b, t):
-    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(len(a)))
-
-
-def gradient(size, c1, c2):
-    g = Image.new("RGBA", (size, size))
-    px = g.load()
-    for y in range(size):
-        for x in range(size):
-            t = (x + y) / (2 * (size - 1))
-            px[x, y] = lerp(c1, c2, t) + (255,)
-    return g
+GREY = 153                  # what shows through logo.png's half-transparent page
+PAGE = (200, 197, 204)
+FOLD = (163, 159, 172)
+INK = (0, 0, 0)
+LIGHT = (243, 239, 249)     # edge around the ink outside the page, for dark backgrounds
 
 
-def star(cx, cy, r, inner):
-    pts = []
-    import math
-    for i in range(8):
-        a = math.pi / 4 * i - math.pi / 2
-        rr = r if i % 2 == 0 else inner
-        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
-    return pts
-
-
-def draw(simple=False):
-    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-
-    # Tile
-    tile_mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(tile_mask).rounded_rectangle((40, 40, S - 40, S - 40), radius=210, fill=255)
-    tile = gradient(S // 4, (56, 189, 248), (79, 70, 229)).resize((S, S), Image.BICUBIC)
-    img.paste(tile, (0, 0), tile_mask)
-
-    # Soft top highlight on the tile
-    hl = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(hl).ellipse((-200, -620, S + 200, 430), fill=46)
-    hl = Image.composite(hl, Image.new("L", (S, S), 0), tile_mask)
-    img.paste(Image.new("RGBA", (S, S), (255, 255, 255, 255)), (0, 0), hl)
-
-    # Page geometry
-    l, t, r, b = 238, 168, 786, 876
-    fold = 170 if not simple else 150
-    page_mask = Image.new("L", (S, S), 0)
-    pd = ImageDraw.Draw(page_mask)
-    pd.rounded_rectangle((l, t, r, b), radius=56, fill=255)
-    pd.polygon([(r - fold, t - 2), (r + 2, t - 2), (r + 2, t + fold)], fill=0)
-
-    # Shadow
-    shadow = page_mask.filter(ImageFilter.GaussianBlur(26))
-    shadow_layer = Image.new("RGBA", (S, S), (15, 23, 72, 0))
-    shadow_layer.putalpha(shadow.point(lambda v: int(v * 0.45)))
-    img.alpha_composite(shadow_layer, (0, 22))
-
-    img.paste(Image.new("RGBA", (S, S), (255, 255, 255, 255)), (0, 0), page_mask)
-
-    # Folded corner
-    d = ImageDraw.Draw(img)
-    d.polygon([(r - fold, t), (r - fold, t + fold - 18), (r - fold + 18, t + fold), (r, t + fold)],
-              fill=(191, 219, 254, 255))
-
-    # Markdown mark: M and down arrow
-    ink = (49, 46, 129, 255)
-    w = 70 if not simple else 92
-    y0, y1 = 470, 724
-    d.line([(318, y1), (318, y0), (420, 600), (522, y0), (522, y1)], fill=ink, width=w, joint="curve")
-    for p in [(318, y1), (318, y0), (522, y0), (522, y1), (420, 600)]:
-        d.ellipse((p[0] - w / 2, p[1] - w / 2, p[0] + w / 2, p[1] + w / 2), fill=ink)
-    ax = 668
-    d.line([(ax, y0), (ax, 640)], fill=ink, width=w)
-    d.ellipse((ax - w / 2, y0 - w / 2, ax + w / 2, y0 + w / 2), fill=ink)
-    d.polygon([(ax - 78, 612), (ax + 78, 612), (ax, y1 + 14)], fill=ink)
-
-    # Light sparkle over the folded corner
-    if not simple:
-        glow = Image.new("L", (S, S), 0)
-        ImageDraw.Draw(glow).ellipse((700, 80, 940, 320), fill=150)
-        glow = glow.filter(ImageFilter.GaussianBlur(40))
-        glow = Image.composite(glow, Image.new("L", (S, S), 0), tile_mask)
-        glow_layer = Image.new("RGBA", (S, S), (254, 240, 138, 0))
-        glow_layer.putalpha(glow)
-        img.alpha_composite(glow_layer)
-        d = ImageDraw.Draw(img)
-        d.polygon(star(820, 200, 128, 30), fill=(253, 224, 71, 255))
-        d.polygon(star(820, 200, 60, 14), fill=(255, 251, 235, 255))
-    return img
-
-
-TILE = (200, 16, 46)        # Dannebrog red
-TILE_DARK = (172, 10, 36)   # a touch deeper at the bottom, only for 32 px and up
-INK = (255, 255, 255)
+def artwork():
+    """logo.png with a solid page. The page is half transparent there, so it would turn white on white
+    and nearly black on a dark taskbar."""
+    logo = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")).convert("RGBA")
+    alpha = logo.getchannel("A")
+    solid = Image.new("RGBA", logo.size, (GREY, GREY, GREY, 255))
+    solid.alpha_composite(logo)
+    solid.putalpha(alpha.point(lambda a: min(255, a * 2 + 1) if a else 0))
+    dark = logo.convert("L").point(lambda v: 255 if v < 60 else 0)
+    ink = ImageChops.multiply(dark, alpha.point(lambda a: 255 if a > 200 else 0))
+    edge = ink.filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.GaussianBlur(1))
+    result = Image.new("RGBA", logo.size, LIGHT + (0,))
+    result.putalpha(edge)
+    result.alpha_composite(solid)
+    return result
 
 
 def draw_small(s):
-    """One icon size, drawn for its own pixel grid so the strokes stay sharp: a red tile
-    filled by a large white M and down arrow. Every edge sits on a whole pixel;
+    """One small icon size, drawn for its own pixel grid so the strokes stay sharp: a grey page with a
+    folded corner, filled by a large black M and down arrow. Every edge sits on a whole pixel;
     the image is drawn 8x larger and box-filtered down, so only the diagonals are smoothed."""
-    k = 8 if s <= 256 else 4
+    k = 8
     big = s * k
     img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     mask = Image.new("L", (big, big), 0)
-    radius = max(2, round(s * 0.19)) * k
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, big - 1, big - 1), radius=radius, fill=255)
-    if s >= 32:
-        tile = Image.new("RGBA", (1, 2))
-        tile.putpixel((0, 0), TILE + (255,))
-        tile.putpixel((0, 1), TILE_DARK + (255,))
-        tile = tile.resize((big, big), Image.BILINEAR)
-    else:
-        tile = Image.new("RGBA", (big, big), TILE + (255,))
-    img.paste(tile, (0, 0), mask)
+    fold = round(s * 0.24) * k
+    d = ImageDraw.Draw(mask)
+    d.rounded_rectangle((0, 0, big - 1, big - 1), radius=max(1, round(s * 0.1)) * k, fill=255)
+    d.polygon([(big - fold, 0), (big, 0), (big, fold)], fill=0)
+    img.paste(Image.new("RGBA", (big, big), PAGE + (255,)), (0, 0), mask)
+    ImageDraw.Draw(img).polygon([(big - fold, 0), (big - fold, fold), (big, fold)], fill=FOLD + (255,))
 
     d = ImageDraw.Draw(img)
     ink = INK + (255,)
@@ -124,8 +50,8 @@ def draw_small(s):
 
     # Layout in whole pixels
     w = max(2, round(s * 0.14))           # stroke
-    top = round(s * 0.25)
-    bottom = s - top                      # glyph spans the middle half
+    top = round(s * 0.28)
+    bottom = s - round(s * 0.2)
     mx0 = round(s * 0.07)                 # M left edge
     mx1 = round(s * 0.62)                 # M right edge
     mid = (mx0 + mx1) / 2
@@ -163,12 +89,10 @@ def draw_small(s):
 
 def main(out_dir):
     sizes = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
-    frames = []
-    for s in sizes:
-        frames.append(draw_small(s))
+    full = artwork()
+    frames = [draw_small(s) if s <= 40 else full.resize((s, s), Image.LANCZOS) for s in sizes]
     frames[-1].save(f"{out_dir}/app.ico", format="ICO", sizes=[(s, s) for s in sizes],
                     append_images=frames[:-1])
-    full = draw_small(512)
     full.save(f"{out_dir}/app-512.png")
     # Preview sheet for checking small sizes
     sheet = Image.new("RGBA", (sum(sizes) + 20 * len(sizes) + 532, 532), (243, 244, 246, 255))

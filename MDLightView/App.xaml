@@ -16,10 +16,13 @@
         <SolidColorBrush x:Key="AppCardBrush" Color="#FFFFFF" />
         <SolidColorBrush x:Key="AppErrorBrush" Color="#C42B1C" />
         <LinearGradientBrush x:Key="AppTitleBarBrush" StartPoint="0,0" EndPoint="1,0">
-            <GradientStop Color="#C8102E" Offset="0" />
-            <GradientStop Color="#B80E2A" Offset="0.45" />
-            <GradientStop Color="#8C0B22" Offset="1" />
+            <GradientStop Color="#D3D0D9" Offset="0" />
+            <GradientStop Color="#B3AFBC" Offset="1" />
         </LinearGradientBrush>
+        <SolidColorBrush x:Key="AppTitleTextBrush" Color="#000000" />
+        <SolidColorBrush x:Key="AppTitleHoverBrush" Color="#1F000000" />
+        <SolidColorBrush x:Key="AppTitlePressedBrush" Color="#33000000" />
+        <SolidColorBrush x:Key="AppTitleSeparatorBrush" Color="#4D000000" />
 
         <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="Transparent" />

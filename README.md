@@ -88,7 +88,7 @@ The tests in `MDLightView.Tests/LanguageTests.cs` fail if a file is missing a ke
 
 ## Good to know
 
-- The red bar at the top holds the tools: **Open**, **Recent** and **Reload**; then the editor pane, **Paste**, **Save** and the external editor (pencil); then **Print** and **PDF**. At its right are the renderer, **Settings** and **About**. The open documents are tabs in the strip below it.
+- The grey bar at the top holds the tools: **Open**, **Recent** and **Reload**; then the editor pane, **Paste**, **Save** and the external editor (pencil); then **Print** and **PDF**. At its right are the renderer, **Settings** and **About**. The open documents are tabs in the strip below it.
 - Markdig rendering stays on your PC. GitHub API rendering sends the document's text to GitHub, and the app asks before it does.
 - Images from the internet load by default; switch that off in Settings to keep documents from contacting web servers when they open.
 - The only other network traffic is the update check against this repository's releases. The app reads the clipboard only when you paste.
@@ -126,7 +126,7 @@ The app is built with WPF on .NET 10. The preview is WebView2, Markdown is rende
 | `Languages/` | One JSON file per interface language, built into the exe |
 | `Assets/` | Mermaid and highlight.js, bundled |
 | `MDLightView.Tests` | xUnit tests: rendering, languages, file names |
-| `tools/make_icon.py` | Draws `Resources/app.ico` and `Resources/app-512.png` (Python with Pillow) |
+| `tools/make_icon.py` | Makes `Resources/app.ico` and `Resources/app-512.png` from `tools/logo.png` (Python with Pillow) |
 
 ### Build and run
 

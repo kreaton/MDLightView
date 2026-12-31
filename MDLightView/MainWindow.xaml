@@ -6,16 +6,14 @@
         Title="MD LightView" Width="1120" Height="780" MinWidth="560" MinHeight="360"
         Icon="pack://application:,,,/Resources/app.ico"
         AllowDrop="True" WindowStartupLocation="CenterScreen">
-    <!-- Our own title bar (as in Rider): the tabs and the window buttons share one red bar. -->
+    <!-- Our own title bar (as in Rider): the tabs and the window buttons share one bar in the greys of the app icon. -->
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
     </WindowChrome.WindowChrome>
     <Window.Resources>
-        <SolidColorBrush x:Key="TitleHover" Color="#26FFFFFF" />
-        <SolidColorBrush x:Key="TitlePressed" Color="#40FFFFFF" />
-        <!-- A flat white button on the red bar -->
+        <!-- A flat button on the bar, in the bar's text colour -->
         <Style x:Key="TitleButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTitleTextBrush}" />
             <Setter Property="Padding" Value="7,0" />
             <Setter Property="Margin" Value="1,0" />
             <Setter Property="Height" Value="30" />
@@ -30,10 +28,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Back" Property="Background" Value="{StaticResource TitleHover}" />
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource AppTitleHoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Back" Property="Background" Value="{StaticResource TitlePressed}" />
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource AppTitlePressedBrush}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Back" Property="Opacity" Value="0.4" />
@@ -48,11 +46,11 @@
             <Setter Property="Height" Value="18" />
             <Setter Property="Margin" Value="7,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
-            <Setter Property="Fill" Value="#59FFFFFF" />
+            <Setter Property="Fill" Value="{DynamicResource AppTitleSeparatorBrush}" />
         </Style>
         <!-- Minimize, maximize and close: full height, like Windows' own -->
         <Style x:Key="CaptionButton" TargetType="Button">
-            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Foreground" Value="{DynamicResource AppTitleTextBrush}" />
             <Setter Property="Width" Value="46" />
             <Setter Property="FontFamily" Value="{StaticResource IconFont}" />
             <Setter Property="FontSize" Value="10" />
@@ -66,10 +64,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Back" Property="Background" Value="{StaticResource TitleHover}" />
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource AppTitleHoverBrush}" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Back" Property="Background" Value="{StaticResource TitlePressed}" />
+                                <Setter TargetName="Back" Property="Background" Value="{DynamicResource AppTitlePressedBrush}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -86,6 +84,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Back" Property="Background" Value="#E81123" />
+                                <Setter Property="Foreground" Value="White" />
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Back" Property="Background" Value="#F1707A" />
@@ -104,7 +103,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Title bar: app icon and the tools on the red bar, room to drag the window, window buttons -->
+        <!-- Title bar: app icon and the tools on the bar, room to drag the window, window buttons -->
         <Grid x:Name="TitleBar" Grid.Row="0" Height="40" Background="{DynamicResource AppTitleBarBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -113,10 +112,8 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Border Width="22" Height="22" Margin="10,0,8,0" CornerRadius="5" Background="White" VerticalAlignment="Center">
-                <Image Source="pack://application:,,,/Resources/app-512.png" Width="20" Height="20"
-                       RenderOptions.BitmapScalingMode="HighQuality" />
-            </Border>
+            <Image Source="pack://application:,,,/Resources/app-512.png" Width="26" Height="26" Margin="9,0,7,0"
+                   VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality" />
 
             <!-- Left: file, then editing, then output -->
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
