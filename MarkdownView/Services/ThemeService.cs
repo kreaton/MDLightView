@@ -86,14 +86,13 @@ public static class ThemeService
         Set("AppCardBrush", "#FFFFFF", "#2B2B2B");
         Set("AppErrorBrush", "#C42B1C", "#FF99A4");
 
-        // The title bar: the greys of the app icon's page with its black ink, darkening to the right;
-        // dark greys with white text in dark mode.
-        Set("AppTitleTextBrush", "#000000", "#FFFFFF");
-        Set("AppTitleHoverBrush", "#1F000000", "#26FFFFFF");
-        Set("AppTitlePressedBrush", "#33000000", "#40FFFFFF");
-        Set("AppTitleSeparatorBrush", "#4D000000", "#59FFFFFF");
+        // The title bar: the red of the app icon with its white, darkening to the right; deeper in dark mode.
+        Set("AppTitleTextBrush", "#FFFFFF", "#FFFFFF");
+        Set("AppTitleHoverBrush", "#33FFFFFF", "#26FFFFFF");
+        Set("AppTitlePressedBrush", "#4DFFFFFF", "#40FFFFFF");
+        Set("AppTitleSeparatorBrush", "#73FFFFFF", "#59FFFFFF");
         var bar = new System.Windows.Media.LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
-        foreach (var (light, darkColor, offset) in new[] { ("#D3D0D9", "#625E6C", 0.0), ("#B3AFBC", "#423F4A", 1.0) })
+        foreach (var (light, darkColor, offset) in new[] { ("#E11D48", "#B5163A", 0.0), ("#A3123A", "#6F0F2A", 1.0) })
             bar.GradientStops.Add(new System.Windows.Media.GradientStop(
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(dark ? darkColor : light), offset));
         bar.Freeze();
