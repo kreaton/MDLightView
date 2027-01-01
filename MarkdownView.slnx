@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MarkdownView.Tests/MarkdownView.Tests.csproj" />
+  <Project Path="MarkdownView/MarkdownView.csproj" />
+</Solution>

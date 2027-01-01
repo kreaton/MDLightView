@@ -1,7 +1,7 @@
 <Project>
 
   <!--
-    The version is passed in by MDLightView/BuildRelease.ps1 (/p:Version=x.y.z), which continues
+    The version is passed in by MarkdownView/BuildRelease.ps1 (/p:Version=x.y.z), which continues
     from the latest GitHub release. Local builds are 1.0.0. The SDK appends the git commit to
     InformationalVersion, and the build time is stamped below.
   -->
